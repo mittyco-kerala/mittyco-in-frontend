@@ -135,8 +135,6 @@
 .payment-mastercard svg { width: 34px; color: #EB001B; }
 .payment-options .payment-rupay { color: #174B8B; font-size: 13px; font-weight: 800; letter-spacing: -0.3px; }
 .payment-visa svg { width: 34px; color: #1A1F71; }
-.payment-razorpay svg { width: 46px; color: #3395FF; }
-
 .payment-mark:focus-visible {
     outline: 2px solid #F4C430;
     outline-offset: 3px;

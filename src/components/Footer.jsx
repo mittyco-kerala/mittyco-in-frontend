@@ -4,7 +4,7 @@ import footerlogo from './../assets/mittyco/mittyco-logo-transparent.png'
 import { Link } from 'react-router-dom';
 import { FaInstagram, FaEnvelope, FaMapMarkerAlt, } from "react-icons/fa";
 import { FaCcVisa } from "react-icons/fa6";
-import { SiGooglepay, SiPaytm, SiMastercard, SiRazorpay } from "react-icons/si";
+import { SiGooglepay, SiPaytm, SiMastercard } from "react-icons/si";
 function Footer() {
     return (
         <div>
@@ -75,7 +75,6 @@ function Footer() {
                             <span className="payment-mark payment-mastercard" role="img" aria-label="Mastercard" title="Mastercard"><SiMastercard /></span>
                             <span className="payment-mark payment-rupay" role="img" aria-label="RuPay" title="RuPay">RuPay</span>
                             <span className="payment-mark payment-visa" role="img" aria-label="Visa" title="Visa"><FaCcVisa /></span>
-                            <span className="payment-mark payment-razorpay" role="img" aria-label="Razorpay" title="Razorpay"><SiRazorpay /></span>
                         </div>
                     </div>
 
