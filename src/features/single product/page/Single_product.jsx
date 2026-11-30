@@ -333,6 +333,10 @@ function Single_product() {
                 setIsCouponLocked(false);
                 setCouponError("This coupon is no longer active.");
                 showToast.error("This coupon is no longer active.");
+            } else if (responseData.error_code === "PROMOTION_ALREADY_APPLIED") {
+                const message = responseData.message || "Only one discount code can be applied to a product.";
+                setCouponError(message);
+                showToast.warning(message);
             } else if (status === 400 && responseData.error_code === "COUPON_ALREADY_APPLIED") {
                 const message = responseData.message || "You have already applied this coupon to this product.";
                 saveCouponApplication(productId, normalizedCouponCode, {

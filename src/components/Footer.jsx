@@ -68,8 +68,7 @@ function Footer() {
                         <h3>Order Options</h3>
 
                         <div className="payment-options">
-                            <span>COD</span>
-                            <span>WhatsApp</span>
+                            <span>Razorpay</span>
                         </div>
                     </div>
 
