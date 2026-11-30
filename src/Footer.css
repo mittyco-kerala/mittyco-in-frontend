@@ -106,17 +106,40 @@
 .payment-options {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
     justify-content: center;
 }
 
-.payment-options span {
+.payment-options .payment-mark {
+    display: inline-flex;
+    min-width: 44px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 8px;
     border: 1px solid rgba(255,255,255,0.45);
-    border-radius: 999px;
-    color: rgba(255,255,255,0.92);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 10px;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #1F5B3E;
+}
+
+.payment-mark svg {
+    display: block;
+    width: 34px;
+    height: 24px;
+}
+
+.payment-google-pay svg { width: 52px; color: #4285F4; }
+.payment-paytm svg { width: 48px; color: #00B9F1; }
+.payment-mastercard svg { width: 34px; color: #EB001B; }
+.payment-options .payment-rupay { color: #174B8B; font-size: 13px; font-weight: 800; letter-spacing: -0.3px; }
+.payment-visa svg { width: 34px; color: #1A1F71; }
+.payment-razorpay svg { width: 46px; color: #3395FF; }
+
+.payment-mark:focus-visible {
+    outline: 2px solid #F4C430;
+    outline-offset: 3px;
 }
 
 .copyright {
