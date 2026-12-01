@@ -14,7 +14,7 @@
 .variant-image-item:active { cursor: grabbing; }
 .image-position { position: absolute; top: 8px; left: 8px; min-width: 20px; padding: 2px 5px; border-radius: 10px; background: rgba(38, 64, 72, .82); color: #fff; text-align: center; font: 700 10px Inter, sans-serif; }
 .variant-image-item > button { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #a33; }
-.product-editor-page .editor-unit-row { align-items: start; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, .85fr) 30px; }
+.product-editor-page .editor-unit-row { align-items: start; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, .85fr) minmax(0, .85fr) 30px; }
 .product-editor-page .editor-unit-row .product-field { min-width: 0; }
 .product-editor-page .editor-unit-row .product-field input { width: 100%; }
 .product-error { display: block; margin-top: 6px; color: #b23a32; font-size: 11px; line-height: 1.35; }
