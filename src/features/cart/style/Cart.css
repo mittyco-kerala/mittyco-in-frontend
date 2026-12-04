@@ -150,6 +150,50 @@
     box-shadow: 0 5px 20px rgba(0, 0, 0, .05);
 }
 
+.cart-shipping-address {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #1f5b3e;
+    font-size: 14px;
+}
+
+.cart-shipping-address label {
+    font-weight: 600;
+}
+
+.cart-shipping-address select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #dce8dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #244c38;
+    font: inherit;
+}
+
+.cart-shipping-address p,
+.cart-shipping-detail {
+    margin: 0;
+    color: #687d70;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.cart-shipping-address a {
+    color: #1f5b3e;
+    font-weight: 600;
+}
+
+.cart-shipping-address .cart-shipping-error {
+    color: #a33a24;
+}
+
+.cart-shipping-detail {
+    margin-top: -10px;
+}
+
 /* COUPON */
 
 .coupon {

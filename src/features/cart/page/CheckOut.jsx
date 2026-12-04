@@ -8,6 +8,8 @@ import { clearCouponApplication, isInactiveCouponError } from "../../coupon/coup
 import DirhamAmount from "../../../components/DirhamAmount";
 import { loadRazorpayCheckout } from "../../../lib/razorpay";
 
+const SHIPPING_ADDRESS_STORAGE_KEY = "mittyco.shippingAddressId";
+
 const Checkout = () => {
 
     const navigate = useNavigate();
@@ -60,9 +62,13 @@ const Checkout = () => {
 
             setAddresses(response.data);
 
-            const firstAddressId = response.data[0]?.id || null;
-            if (firstAddressId) setSelectedAddress(firstAddressId);
-            return firstAddressId;
+            const storedAddressId = localStorage.getItem(SHIPPING_ADDRESS_STORAGE_KEY);
+            const preferredAddress = response.data.find(
+                (address) => String(address.id) === storedAddressId
+            );
+            const selectedAddressId = preferredAddress?.id || response.data[0]?.id || null;
+            if (selectedAddressId) setSelectedAddress(selectedAddressId);
+            return selectedAddressId;
 
         } catch (error) {
 
@@ -316,6 +322,7 @@ const Checkout = () => {
                                         }`}
                                         onClick={() => {
                                             setSelectedAddress(address.id);
+                                            localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, String(address.id));
                                             fetchShippingQuote(address.id);
                                         }}
                                     >
@@ -327,6 +334,7 @@ const Checkout = () => {
                                             }
                                             onChange={() => {
                                                 setSelectedAddress(address.id);
+                                                localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, String(address.id));
                                                 fetchShippingQuote(address.id);
                                             }}
                                         />
@@ -566,7 +574,7 @@ const Checkout = () => {
                                     <small>
                                         {shippingQuote.free_delivery
                                             ? `Local delivery · within ${shippingQuote.free_delivery_radius_km || 5} km`
-                                            : `India Post · ${shippingQuote.weight_grams} g`}
+                                            : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
                                     </small>
                                 ) : null}
 

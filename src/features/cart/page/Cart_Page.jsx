@@ -9,6 +9,9 @@ import { getImageUrl } from "../../../utils/imageUrl";
 import { clearCouponApplication, isInactiveCouponError } from "../../coupon/couponState";
 import DirhamAmount from "../../../components/DirhamAmount";
 import { getProductUrl } from "../../../utils/productUrl";
+import client from "../../../lib/ApiClient";
+
+const SHIPPING_ADDRESS_STORAGE_KEY = "mittyco.shippingAddressId";
 
 function Cart_page() {
 
@@ -22,6 +25,11 @@ function Cart_page() {
     } = Cart_query();
 
     const [cartItems, setCartItems] = useState([]);
+    const [addresses, setAddresses] = useState([]);
+    const [selectedAddress, setSelectedAddress] = useState("");
+    const [shippingQuote, setShippingQuote] = useState(null);
+    const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false);
+    const [shippingQuoteError, setShippingQuoteError] = useState("");
 
     const timers = useRef({});
     const inactiveCouponsNotified = useRef(new Set());
@@ -82,7 +90,71 @@ function Cart_page() {
 
     }, [data]);
 
+    useEffect(() => {
+        let active = true;
+        client.get("addresses/").then((response) => {
+            const rows = Array.isArray(response.data)
+                ? response.data
+                : response.data?.results || [];
+            if (!active) return;
+            setAddresses(rows);
+            const storedAddressId = localStorage.getItem(SHIPPING_ADDRESS_STORAGE_KEY);
+            const preferredAddress = rows.find((address) => String(address.id) === storedAddressId);
+            const nextAddressId = preferredAddress?.id ?? rows[0]?.id ?? "";
+            setSelectedAddress(String(nextAddressId));
+            if (nextAddressId) localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, String(nextAddressId));
+        }).catch(() => {
+            if (active) setAddresses([]);
+        });
+        return () => { active = false; };
+    }, []);
+
+    const cartQuoteKey = JSON.stringify({
+        items: (data?.items || []).map((item) => [
+            item.id,
+            item.variant,
+            item.variant_unit,
+            item.quantity,
+        ]),
+        subtotal: data?.subtotal,
+    });
+
+    useEffect(() => {
+        let active = true;
+        if (!selectedAddress || !(data?.items || []).length) {
+            setShippingQuote(null);
+            setShippingQuoteLoading(false);
+            setShippingQuoteError("");
+            return () => { active = false; };
+        }
+
+        setShippingQuote(null);
+        setShippingQuoteLoading(true);
+        setShippingQuoteError("");
+        client.get("shipping/quote/", { params: { address: selectedAddress } })
+            .then((response) => {
+                if (active) setShippingQuote(response.data || null);
+            })
+            .catch((requestError) => {
+                if (active) {
+                    setShippingQuoteError(
+                        requestError.response?.data?.message
+                        || "Could not calculate shipping for this address."
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) setShippingQuoteLoading(false);
+            });
+
+        return () => { active = false; };
+    }, [selectedAddress, cartQuoteKey, data?.items]);
+
     const updateQuantity = (id, quantity) => {
+
+        setShippingQuote(null);
+        setShippingQuoteLoading(Boolean(selectedAddress));
+        setShippingQuoteError("");
 
         setCartItems(prev =>
             prev.map(item => {
@@ -106,6 +178,8 @@ function Cart_page() {
                         await refetch();
 
                     } catch (err) {
+                        setShippingQuoteLoading(false);
+                        setShippingQuoteError("Could not update the cart. Refresh it to recalculate shipping.");
                         if (isInactiveCouponError(err)) {
                             const item = cartItems.find((cartItem) => cartItem.id === id);
                             clearCouponApplication(item?.product, item?.couponCode);
@@ -148,6 +222,10 @@ function Cart_page() {
 
         const newQuantity = item.quantity + 1;
 
+        setShippingQuote(null);
+        setShippingQuoteLoading(Boolean(selectedAddress));
+        setShippingQuoteError("");
+
         setCartItems(prev =>
             prev.map(cart =>
                 cart.id === id
@@ -173,6 +251,9 @@ function Cart_page() {
                 await refetch();
 
             } catch (error) {
+
+                setShippingQuoteLoading(false);
+                setShippingQuoteError("Could not update the cart. Refresh it to recalculate shipping.");
 
                 if (isInactiveCouponError(error)) {
                     const latestItem = cartItems.find((cartItem) => cartItem.id === id);
@@ -213,6 +294,10 @@ function Cart_page() {
 
     const removeItem = async (id) => {
 
+        setShippingQuote(null);
+        setShippingQuoteLoading(Boolean(selectedAddress));
+        setShippingQuoteError("");
+
         try {
 
             await RemoveCart(id);
@@ -225,20 +310,19 @@ function Cart_page() {
 
         } catch (err) {
 
+            setShippingQuoteLoading(false);
+            setShippingQuoteError("Could not update the cart. Refresh it to recalculate shipping.");
+
             console.log(err);
 
         }
 
     };
 
-    const subtotal =
-        Number(data?.subtotal || 0);
+    const subtotal = Number(shippingQuote?.subtotal ?? data?.subtotal ?? 0);
 
-    const shipping =
-        Number(data?.shipping || 0);
-
-    const total =
-        Number(data?.total || 0);
+    const shipping = shippingQuote ? Number(shippingQuote.shipping || 0) : null;
+    const total = shippingQuote ? Number(shippingQuote.total || 0) : null;
 
     if (isLoading)
         return <p>Loading...</p>;
@@ -404,6 +488,31 @@ function Cart_page() {
 
                         <div className="Checkout_card">
 
+                            <div className="cart-shipping-address">
+                                <label htmlFor="cart-shipping-address">Delivery address</label>
+                                {addresses.length > 0 ? (
+                                    <select
+                                        id="cart-shipping-address"
+                                        value={selectedAddress}
+                                        onChange={(event) => {
+                                            setSelectedAddress(event.target.value);
+                                            localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, event.target.value);
+                                        }}
+                                    >
+                                        {addresses.map((address) => (
+                                            <option key={address.id} value={String(address.id)}>
+                                                {[address.full_name, address.city, address.postal_code]
+                                                    .filter(Boolean)
+                                                    .join(" · ")}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <p>No saved address. <Link to="/profile">Add an address</Link> to calculate shipping.</p>
+                                )}
+                                {shippingQuoteError && <p className="cart-shipping-error" role="alert">{shippingQuoteError}</p>}
+                            </div>
+
                             <div className="price-row">
 
                                 <span>
@@ -423,10 +532,24 @@ function Cart_page() {
                                 </span>
 
                                 <span>
-                                    <DirhamAmount value={shipping} />
+                                    {shippingQuoteLoading
+                                        ? "Calculating…"
+                                        : shippingQuote
+                                            ? shipping === 0 ? "FREE" : <DirhamAmount value={shipping} />
+                                            : shippingQuoteError
+                                                ? "Unavailable"
+                                                : "Address needed"}
                                 </span>
 
                             </div>
+
+                            {shippingQuote && (
+                                <div className="cart-shipping-detail">
+                                    {shippingQuote.free_delivery
+                                        ? `Local delivery · ${shippingQuote.distance_km ?? "within 5"} km`
+                                        : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · PIN ${shippingQuote.destination_pincode || "—"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
+                                </div>
+                            )}
 
                             <div className="total-row">
 
@@ -435,7 +558,13 @@ function Cart_page() {
                                 </span>
 
                                 <span>
-                                    <DirhamAmount value={total} />
+                                    {total === null
+                                        ? shippingQuoteLoading
+                                            ? "Calculating…"
+                                            : shippingQuoteError
+                                                ? "Unavailable"
+                                                : "Select address"
+                                        : <DirhamAmount value={total} />}
                                 </span>
 
                             </div>
