@@ -180,10 +180,22 @@ const Checkout = () => {
 
             await new Promise((resolve, reject) => {
                 let settled = false;
+                let failureReported = false;
                 const finish = (callback, value) => {
                     if (settled) return;
                     settled = true;
                     callback(value);
+                };
+                const reportCheckoutIncomplete = () => {
+                    if (settled || failureReported) return;
+                    failureReported = true;
+                    client.post(
+                        "payment/report-razorpay-checkout-incomplete/",
+                        { razorpay_order_id: checkout.razorpay_order_id },
+                        { timeout: ORDER_REQUEST_TIMEOUT },
+                    ).catch((reportError) => {
+                        console.warn("Could not record the incomplete checkout notification.", reportError);
+                    });
                 };
                 const razorpay = new Razorpay({
                     key: checkout.key_id,
@@ -194,7 +206,12 @@ const Checkout = () => {
                     order_id: checkout.razorpay_order_id,
                     prefill: checkout.prefill,
                     theme: checkout.theme,
-                    modal: { ondismiss: () => finish(reject, new Error("Payment was cancelled.")) },
+                    modal: {
+                        ondismiss: () => {
+                            reportCheckoutIncomplete();
+                            finish(reject, new Error("Payment was cancelled."));
+                        },
+                    },
                     handler: async (paymentResponse) => {
                         try {
                             const verification = await client.post(
@@ -208,7 +225,10 @@ const Checkout = () => {
                         }
                     },
                 });
-                razorpay.on("payment.failed", () => finish(reject, new Error("Razorpay payment failed.")));
+                razorpay.on("payment.failed", () => {
+                    reportCheckoutIncomplete();
+                    finish(reject, new Error("Razorpay payment failed."));
+                });
                 razorpay.open();
             });
 
