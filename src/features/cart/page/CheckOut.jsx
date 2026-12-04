@@ -572,15 +572,15 @@ const Checkout = () => {
 
                             </div> */}
 
-                            <div className="mittyco-summary-row">
+                            <div className="mittyco-summary-row mittyco-shipping-row">
 
-                                <span>
+                                <span className="mittyco-shipping-label">
 
                                     Shipping
 
                                 </span>
 
-                                <span>
+                                <span className="mittyco-shipping-value">
 
                                     {
                                         cartSummary.shipping === 0
@@ -591,7 +591,7 @@ const Checkout = () => {
                                 </span>
 
                                 {shippingQuote?.weight_grams ? (
-                                    <small>
+                                    <small className="mittyco-shipping-note">
                                         {shippingQuote.free_delivery
                                             ? `Local delivery · within ${shippingQuote.free_delivery_radius_km || 5} km`
                                             : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
