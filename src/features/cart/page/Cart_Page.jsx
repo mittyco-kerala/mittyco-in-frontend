@@ -550,6 +550,11 @@ function Cart_page() {
                                         : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · PIN ${shippingQuote.destination_pincode || "—"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
                                 </div>
                             )}
+                            {shippingQuote && shippingQuote.distance_km == null && (
+                                <div className="cart-shipping-detail" role="status">
+                                    5 km free delivery needs the store and delivery locations. Edit this address and tap Use delivery location to check eligibility.
+                                </div>
+                            )}
 
                             <div className="total-row">
 

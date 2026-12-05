@@ -597,6 +597,11 @@ const Checkout = () => {
                                             : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
                                     </small>
                                 ) : null}
+                                {shippingQuote && shippingQuote.distance_km == null && (
+                                    <small className="mittyco-shipping-note" role="status">
+                                        5 km free delivery needs the store and delivery locations. Edit this address and tap Use delivery location to check eligibility.
+                                    </small>
+                                )}
 
                             </div>
 

@@ -90,7 +90,11 @@ const Profile = () => {
 
     setAddressData({
       ...addressData,
-      [name]: type === "checkbox" ? checked : value
+      [name]: type === "checkbox"
+        ? checked
+        : name === "postal_code"
+          ? value.replace(/\D/g, "").slice(0, 6)
+          : value
     });
 
   };
@@ -191,8 +195,11 @@ const Profile = () => {
 
       console.log(err);
 
-
-      showToast.error("Unable to add address")
+      showToast.error(
+        err.response?.data?.phone?.[0]
+        || err.response?.data?.postal_code?.[0]
+        || "Unable to add address"
+      );
 
     }
 
@@ -259,10 +266,23 @@ const Profile = () => {
 
       console.log(err);
 
-      showToast.error("Unable to update address");
+      showToast.error(
+        err.response?.data?.phone?.[0]
+        || err.response?.data?.postal_code?.[0]
+        || "Unable to update address"
+      );
 
     }
 
+  };
+
+  const submitAddress = (event) => {
+    event.preventDefault();
+    if (editingId) {
+      updateAddress();
+      return;
+    }
+    addAddress();
   };
 
   const deleteAddress = async (id) => {
@@ -841,7 +861,7 @@ const Profile = () => {
 
               </div>
 
-              <div className="modal-form">
+              <form className="modal-form" onSubmit={submitAddress}>
 
                 <div className="modal-grid">
 
@@ -855,11 +875,13 @@ const Profile = () => {
                   />
 
                   <input
-                    type="text"
+                    type="tel"
                     name="phone"
                     placeholder="Phone Number"
                     value={addressData.phone}
                     onChange={handleAddressChange}
+                    inputMode="tel"
+                    maxLength={15}
                     required
                   />
 
@@ -877,9 +899,12 @@ const Profile = () => {
                   <input
                     type="text"
                     name="postal_code"
-                    placeholder="Postal Code"
+                    placeholder="6-digit PIN code"
                     value={addressData.postal_code}
                     onChange={handleAddressChange}
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
                     required
                   />
 
@@ -910,8 +935,10 @@ const Profile = () => {
                   >
                     <FaMapMarkerAlt /> Use delivery location
                   </button>
-                  <small>
-                    Required for free delivery within 5 km. Coordinates are saved with this address.
+                  <small role="status" aria-live="polite">
+                    {addressData.latitude && addressData.longitude
+                      ? "Delivery location saved. We can check whether this address is within 5 km."
+                      : "For the 5 km free-delivery check, tap Use delivery location and allow location access. Without it, regular shipping applies."}
                   </small>
                 </div>
 
@@ -922,7 +949,6 @@ const Profile = () => {
                     name="is_default"
                     checked={addressData.is_default}
                     onChange={handleAddressChange}
-                    required
                   />
 
                   Set as Default Address
@@ -932,6 +958,7 @@ const Profile = () => {
                 <div className="modal-actions">
 
                   <button
+                    type="button"
                     className="cancel-btn"
                     onClick={() => {
                       setShowModal(false);
@@ -944,12 +971,8 @@ const Profile = () => {
                   </button>
 
                   <button
+                    type="submit"
                     className="save-btn"
-                    onClick={() =>
-                      editingId
-                        ? updateAddress()
-                        : addAddress()
-                    }
                   >
 
                     {editingId ?
@@ -964,7 +987,7 @@ const Profile = () => {
 
                 </div>
 
-              </div>
+              </form>
 
             </div>
 
