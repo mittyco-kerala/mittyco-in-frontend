@@ -40,6 +40,11 @@
 .packaging-order-card{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid #e3e9e6;border-radius:9px;color:#70818a;font-size:11px;line-height:1.45}
 .packaging-order-card-heading{display:flex;justify-content:space-between;gap:10px;color:#293d45;font-size:12px}
 .packaging-order-card-heading span{color:#70818a;text-align:right}
+.packaging-dop-shipment{display:flex;flex-direction:column;gap:5px;margin-top:8px;padding-top:10px;border-top:1px solid #e3e9e6;color:#293d45}
+.packaging-dop-label{font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.packaging-dop-shipment strong{font-size:11px}
+.packaging-dop-shipment small{color:#70818a;font-size:10px;line-height:1.4}
+.packaging-dop-shipment .code128-barcode{width:min(100%,300px);max-width:100%;height:78px}
 
 .packaging-items{border:1px solid #dfe8e3;border-radius:10px;overflow:hidden}
 .packaging-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;background:#fbfcfb;border-bottom:1px solid #dfe8e3}

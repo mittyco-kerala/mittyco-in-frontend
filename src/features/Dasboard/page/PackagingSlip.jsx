@@ -134,6 +134,27 @@ export default function PackagingSlip() {
                                 {order.customer_email && <span>{order.customer_email}</span>}
                                 {order.address_phone && <span>{order.address_phone}</span>}
                                 {addressLines(order).map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}
+                                {(order.fulfillment_provider === "india_post" || order.india_post_booking_status || order.india_post_barcode) && (
+                                    <div className="packaging-dop-shipment">
+                                        <span className="packaging-dop-label">India Post article barcode</span>
+                                        {order.india_post_booking_status === "Booked" && order.india_post_barcode ? (
+                                            <>
+                                                <Code128Barcode
+                                                    value={order.india_post_barcode}
+                                                    label={`India Post article ${order.india_post_barcode}`}
+                                                />
+                                                <small>One India Post barcode for this shipment.</small>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <strong>{order.india_post_booking_status === "Booked" ? "Booking confirmed" : `Booking ${order.india_post_booking_status || "not started"}`}</strong>
+                                                <small>{order.india_post_booking_status === "Booked"
+                                                    ? "The article barcode is unavailable in this slip."
+                                                    : "The India Post barcode is available after booking is confirmed."}</small>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
                             </section>
                         ))}
                     </div>
