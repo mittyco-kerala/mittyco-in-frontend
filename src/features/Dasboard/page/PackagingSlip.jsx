@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { FiArrowLeft, FiPrinter } from "react-icons/fi";
+import { FiArrowLeft, FiDownload, FiPrinter } from "react-icons/fi";
 import client from "../../../lib/ApiClient";
 import Code128Barcode from "../../../components/Code128Barcode";
 import "../styles/PackagingSlip.css";
@@ -26,6 +26,9 @@ export default function PackagingSlip() {
     const [slip, setSlip] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [downloading, setDownloading] = useState(false);
+    const [downloadError, setDownloadError] = useState("");
+    const sheetRef = useRef(null);
 
     const loadSlip = useCallback(async () => {
         if (!orderKey) {
@@ -60,6 +63,31 @@ export default function PackagingSlip() {
     const items = slip.items || [];
     const orders = slip.orders || [];
     const totalQuantity = items.reduce((total, item) => total + Number(item.quantity || 0), 0);
+    const downloadSlip = async () => {
+        if (!sheetRef.current || downloading) return;
+        setDownloading(true);
+        setDownloadError("");
+        try {
+            const { default: html2pdf } = await import("html2pdf.js");
+            const slipName = String(slip.slip_number || "orders").replace(/[^a-zA-Z0-9_-]/g, "-");
+            await html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename: `mittyco-packaging-slip-${slipName}.pdf`,
+                image: { type: "png", quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+                pagebreak: {
+                    mode: ["css", "legacy"],
+                    avoid: [".packaging-header", ".packaging-meta-grid", ".packaging-order-card", ".packaging-section-heading", ".packaging-items tr", ".packaging-footer"],
+                },
+            }).from(sheetRef.current).save();
+        } catch (downloadFailure) {
+            console.error("Unable to download packaging slip PDF", downloadFailure);
+            setDownloadError("Could not create the PDF. Please try again or use Print packaging slip.");
+        } finally {
+            setDownloading(false);
+        }
+    };
 
     return (
         <section className="packaging-page">
@@ -67,12 +95,18 @@ export default function PackagingSlip() {
                 <button type="button" className="packaging-back-button" onClick={() => navigate(-1)}>
                     <FiArrowLeft /> Back to orders
                 </button>
-                <button type="button" className="packaging-print-button" onClick={() => window.print()}>
-                    <FiPrinter /> Print packaging slip
-                </button>
+                <div className="packaging-action-group">
+                    <button type="button" className="packaging-print-button" onClick={() => window.print()}>
+                        <FiPrinter /> Print packaging slip
+                    </button>
+                    <button type="button" className="packaging-download-button" onClick={downloadSlip} disabled={downloading}>
+                        <FiDownload /> {downloading ? "Preparing PDF…" : "Download slip PDF"}
+                    </button>
+                </div>
             </div>
+            {downloadError && <p className="packaging-download-error no-print" role="alert">{downloadError}</p>}
 
-            <article className="packaging-sheet">
+            <article className="packaging-sheet" ref={sheetRef}>
                 <header className="packaging-header">
                     <div>
                         <p className="packaging-kicker">MITTYCO FULFILMENT</p>
