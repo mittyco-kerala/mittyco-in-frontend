@@ -46,6 +46,8 @@ const Profile = () => {
   const [editingId, setEditingId] = useState(null);
 
   const [showModal, setShowModal] = useState(false);
+  const [locationCapturing, setLocationCapturing] = useState(false);
+  const [locationCaptureStatus, setLocationCaptureStatus] = useState("");
 
   const getProfile = async () => {
 
@@ -114,6 +116,8 @@ const Profile = () => {
     });
 
     setEditingId(null);
+    setLocationCapturing(false);
+    setLocationCaptureStatus("");
 
   };
   const getAddresses = async () => {
@@ -220,6 +224,7 @@ const Profile = () => {
       longitude: address.longitude ?? "",
       is_default: address.is_default
     });
+    setLocationCaptureStatus(address.latitude && address.longitude ? "saved" : "");
 
     setShowModal(true);
 
@@ -230,6 +235,8 @@ const Profile = () => {
       return;
     }
 
+    setLocationCapturing(true);
+    setLocationCaptureStatus("");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setAddressData((current) => ({
@@ -237,9 +244,15 @@ const Profile = () => {
           latitude: coords.latitude.toFixed(6),
           longitude: coords.longitude.toFixed(6),
         }));
+        setLocationCapturing(false);
+        setLocationCaptureStatus("captured");
         showToast.success("Delivery location captured.");
       },
-      () => showToast.error("Allow location access to calculate local delivery."),
+      () => {
+        setLocationCapturing(false);
+        setLocationCaptureStatus("");
+        showToast.error("Allow location access to calculate local delivery.");
+      },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   };
@@ -278,6 +291,10 @@ const Profile = () => {
 
   const submitAddress = (event) => {
     event.preventDefault();
+    if (locationCapturing) {
+      showToast.warning("Wait for location capture to finish, then save the address.");
+      return;
+    }
     if (editingId) {
       updateAddress();
       return;
@@ -932,13 +949,18 @@ const Profile = () => {
                     type="button"
                     className="location-button"
                     onClick={captureDeliveryLocation}
+                    disabled={locationCapturing}
                   >
-                    <FaMapMarkerAlt /> Use delivery location
+                    <FaMapMarkerAlt /> {locationCapturing ? "Getting location…" : "Use delivery location"}
                   </button>
                   <small role="status" aria-live="polite">
-                    {addressData.latitude && addressData.longitude
-                      ? "Delivery location saved. We can check whether this address is within 5 km."
-                      : "For the 5 km free-delivery check, tap Use delivery location and allow location access. Without it, regular shipping applies."}
+                    {locationCapturing
+                      ? "Waiting for your phone's location…"
+                      : locationCaptureStatus === "captured"
+                        ? `Location captured. Tap ${editingId ? "Update Address" : "Save Address"} to save it for the 5 km check.`
+                        : addressData.latitude && addressData.longitude
+                          ? "This address has a saved delivery location for the 5 km check."
+                          : "For the 5 km free-delivery check, allow location access, then save the address. Without saved coordinates, regular shipping applies."}
                   </small>
                 </div>
 
@@ -973,15 +995,16 @@ const Profile = () => {
                   <button
                     type="submit"
                     className="save-btn"
+                    disabled={locationCapturing}
                   >
 
                     {editingId ?
 
-                      "Update Address"
+                      locationCapturing ? "Getting location…" : "Update Address"
 
                       :
 
-                      "Save Address"}
+                      locationCapturing ? "Getting location…" : "Save Address"}
 
                   </button>
 
