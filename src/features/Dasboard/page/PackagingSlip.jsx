@@ -151,6 +151,12 @@ export default function PackagingSlip() {
                                             <span>{[item.color, item.unit_type && item.size ? `${item.unit_type}: ${item.size}` : item.size].filter(Boolean).join(" · ") || "Standard"}</span>
                                         </div>
                                         <strong className="packaging-label-quantity">{item.quantity || 0}</strong>
+                                        {item.barcode && (
+                                            <div className="packaging-label-item-code">
+                                                <span>MITTYCO ITEM BARCODE</span>
+                                                <Code128Barcode value={item.barcode} label={`Product barcode ${item.barcode}`} />
+                                            </div>
+                                        )}
                                     </div>
                                 )) : <p className="packaging-label-empty">No item lines found for this order.</p>}
                             </section>
