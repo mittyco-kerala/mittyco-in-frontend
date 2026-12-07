@@ -1,83 +1,171 @@
-.packaging-page{
-    min-height:100vh;
-    max-width:1100px;
-    margin:0 auto;
-    padding:24px clamp(14px,3vw,34px) 50px;
-    background:#f5f7f5;
-    color:#293d45;
-    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+.packaging-page {
+    min-height: 100vh;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px clamp(14px, 3vw, 34px) 50px;
+    background: #f5f7f5;
+    color: #17221d;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.packaging-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.packaging-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:9px;font:700 12px Inter,sans-serif;cursor:pointer}
-.packaging-action-group{display:flex;align-items:center;gap:10px}
-.packaging-back-button{border:1px solid #dce6e1;background:#fff;color:#526c72}
-.packaging-print-button{border:1px solid #dce6e1;background:#fff;color:#526c72}
-.packaging-download-button{border:1px solid #1e5a40;background:#1e5a40;color:#fff}
-.packaging-actions button:disabled{opacity:.65;cursor:wait;transform:none}
-.packaging-actions button:hover{transform:translateY(-1px)}
-.packaging-download-error{margin:-8px 0 16px;color:#bd3d4d;font-size:12px}
-
-.packaging-sheet{background:#fff;border:1px solid #dfe8e3;border-radius:14px;padding:clamp(22px,4vw,48px);box-shadow:0 12px 34px rgba(38,64,72,.08)}
-.packaging-header{display:flex;align-items:flex-start;justify-content:space-between;gap:25px;padding-bottom:26px;border-bottom:2px solid #f4c430}
-.packaging-kicker{margin:0;color:#b47b32;font-size:10px;font-weight:800;letter-spacing:1.4px}
-.packaging-header h1{margin:7px 0 6px;color:#293d45;font:700 clamp(27px,4vw,39px) Georgia,serif}
-.packaging-subtitle{margin:0;color:#70818a;font-size:13px}
-.code128-barcode{display:block;width:250px;max-width:42%;height:83px;background:#fff}
-
-.packaging-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
-.packaging-meta-grid>div{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid #e3e9e6;border-radius:9px;background:#fbfcfb}
-.packaging-meta-grid span,.packaging-address-grid span{color:#70818a;font-size:11px}
-.packaging-meta-grid strong{color:#293d45;font-size:13px}
-
-.packaging-address-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:28px}
-.packaging-address-grid section{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:17px;border:1px solid #e3e9e6;border-radius:9px}
-.packaging-address-grid h2,.packaging-items h2{margin:0 0 7px;color:#293d45;font-size:14px}
-.packaging-address-grid strong{color:#293d45;font-size:14px}
-
-.packaging-orders{border:1px solid #dfe8e3;border-radius:10px;overflow:hidden;margin-bottom:28px}
-.packaging-order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:14px}
-.packaging-order-card{display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid #e3e9e6;border-radius:9px;color:#70818a;font-size:11px;line-height:1.45}
-.packaging-order-card-heading{display:flex;justify-content:space-between;gap:10px;color:#293d45;font-size:12px}
-.packaging-order-card-heading span{color:#70818a;text-align:right}
-.packaging-dop-shipment{display:flex;flex-direction:column;gap:5px;margin-top:8px;padding-top:10px;border-top:1px solid #e3e9e6;color:#293d45}
-.packaging-dop-label{font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
-.packaging-dop-shipment strong{font-size:11px}
-.packaging-dop-shipment small{color:#70818a;font-size:10px;line-height:1.4}
-.packaging-dop-shipment .code128-barcode{width:min(100%,300px);max-width:100%;height:78px}
-
-.packaging-items{border:1px solid #dfe8e3;border-radius:10px;overflow:hidden}
-.packaging-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;background:#fbfcfb;border-bottom:1px solid #dfe8e3}
-.packaging-section-heading h2{margin-top:5px;margin-bottom:0;font-size:18px}
-.packaging-section-heading>span{color:#70818a;font-size:11px}
-.packaging-items table{width:100%;border-collapse:collapse}
-.packaging-items th{padding:11px 15px;text-align:left;color:#70818a;font-size:10px;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid #e3e9e6}
-.packaging-items td{padding:15px;border-bottom:1px solid #eef2ef;color:#526c72;font-size:12px;vertical-align:middle}
-.packaging-items tr:last-child td{border-bottom:0}
-.packaging-items td strong{color:#293d45;font-size:13px}
-.packaging-items .code128-barcode{width:190px;max-width:190px;height:64px}
-.packaging-sku{display:block;margin-top:4px;color:#70818a;font-size:10px}
-.packaging-checkbox{display:block;width:19px;height:19px;border:2px solid #aebdb7;border-radius:4px}
-.packaging-empty{padding:22px 17px;color:#70818a;font-size:12px}
-.packaging-footer{display:flex;justify-content:space-between;gap:14px;margin-top:22px;padding-top:16px;border-top:1px solid #e3e9e6;color:#70818a;font-size:11px}
-.packaging-footer strong{color:#293d45}
-.packaging-state{display:grid;place-items:center;min-height:300px;color:#70818a;font-size:15px}
-.packaging-error{color:#bd3d4d}
-
-@media(max-width:650px){
-    .packaging-actions{align-items:stretch;flex-direction:column}
-    .packaging-action-group{display:grid;grid-template-columns:1fr 1fr}
-    .packaging-header{flex-direction:column}
-    .code128-barcode{width:100%;max-width:320px}
-    .packaging-meta-grid,.packaging-address-grid{grid-template-columns:1fr}
-    .packaging-items{overflow-x:auto}
-    .packaging-items table{min-width:760px}
-    .packaging-footer{flex-direction:column}
+.packaging-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
-@media print{
-    .packaging-page{max-width:none;padding:0;background:#fff}
-    .packaging-sheet{border:0;border-radius:0;box-shadow:none;padding:0}
-    .packaging-items{break-inside:avoid}
-    .no-print{display:none !important}
+.packaging-actions button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font: 700 12px Inter, sans-serif;
+    cursor: pointer;
+}
+
+.packaging-action-group { display: flex; align-items: center; gap: 10px; }
+.packaging-back-button,.packaging-print-button { border: 1px solid #dce6e1; background: #fff; color: #526c60; }
+.packaging-download-button { border: 1px solid #1e5a40; background: #1e5a40; color: #fff; }
+.packaging-actions button:disabled { opacity: .65; cursor: wait; transform: none; }
+.packaging-actions button:hover { transform: translateY(-1px); }
+.packaging-download-error { margin: -8px 0 16px; color: #bd3d4d; font-size: 12px; }
+
+.packaging-sheet { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+.packaging-label {
+    box-sizing: border-box;
+    display: flex;
+    width: min(102mm, calc(100vw - 36px));
+    min-height: 152mm;
+    flex-direction: column;
+    gap: 0;
+    padding: clamp(12px, 2.5vw, 16px);
+    border: 1px solid #1d241f;
+    background: #fff;
+    box-shadow: 0 8px 28px rgba(26, 42, 34, .1);
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.packaging-label-topline {
+    display: flex;
+    min-height: 21px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 8px;
+    border: 1px solid #202722;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .35px;
+}
+
+.packaging-label-topline strong { white-space: nowrap; }
+
+.packaging-label-header {
+    display: flex;
+    min-height: 45px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px;
+    border-right: 1px solid #202722;
+    border-bottom: 1px solid #202722;
+    border-left: 1px solid #202722;
+}
+
+.packaging-label-header img { display: block; width: 27mm; max-width: 48%; max-height: 11mm; object-fit: contain; object-position: left center; }
+.packaging-label-heading { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.packaging-label-heading span,.packaging-label-reference span,.packaging-label-section-title,.packaging-label-tracking>span,.packaging-label-footer>div>span { font-size: 8px; font-weight: 700; letter-spacing: .4px; }
+.packaging-label-heading strong { font-size: 12px; }
+
+.packaging-label-reference {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 1.4fr);
+    gap: 4px 6px;
+    padding: 5px 7px;
+    border: 1px solid #202722;
+    border-top: 0;
+}
+
+.packaging-label-reference span { color: #444; }
+.packaging-label-reference strong { overflow-wrap: anywhere; font-size: 9px; }
+
+.packaging-label-tracking {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 7px;
+    border: 1px solid #202722;
+    border-top: 0;
+}
+
+.packaging-label-tracking .code128-barcode { width: 100%; max-width: 82mm; height: 17mm; }
+.packaging-label-tracking>strong { font-size: 8px; text-align: center; }
+.packaging-label-unassigned { display: flex; align-items: center; flex-direction: column; gap: 3px; padding: 4px 0; text-align: center; }
+.packaging-label-unassigned strong { font-size: 9px; }
+.packaging-label-unassigned small { color: #444; font-size: 8px; line-height: 1.35; }
+
+.packaging-label-address { display: flex; flex: 0 0 auto; flex-direction: column; gap: 3px; padding: 6px 7px; border: 1px solid #202722; border-top: 0; }
+.packaging-label-section-title { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 5px; border-bottom: 1px solid #202722; }
+.packaging-label-customer { font-size: 10px; }
+.packaging-label-address>span { font-size: 8px; line-height: 1.25; overflow-wrap: anywhere; }
+.packaging-label-phone { margin-top: 1px; font-size: 8px; }
+
+.packaging-label-items { flex: 1 0 auto; border: 1px solid #202722; border-top: 0; }
+.packaging-label-items>.packaging-label-section-title { padding: 5px 7px; }
+.packaging-label-item { display: grid; grid-template-columns: minmax(0, 1fr) 9mm; align-items: center; gap: 4px; min-height: 12mm; padding: 4px 7px; border-top: 1px solid #9aa19d; }
+.packaging-label-item-name { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.packaging-label-item-name strong { font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; }
+.packaging-label-item-name span { color: #444; font-size: 7px; line-height: 1.2; overflow-wrap: anywhere; }
+.packaging-label-quantity { text-align: center; font-size: 10px; }
+.packaging-label-empty { margin: 0; padding: 7px; color: #444; font-size: 8px; }
+
+.packaging-label-footer { display: flex; min-height: 10mm; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid #202722; border-top: 0; }
+.packaging-label-footer>div { display: flex; flex-direction: column; gap: 4px; }
+.packaging-label-footer>strong { font-size: 7px; text-align: right; }
+
+.packaging-state { display: grid; min-height: 300px; place-items: center; color: #70818a; font-size: 15px; }
+.packaging-error { color: #bd3d4d; }
+
+@media (max-width: 650px) {
+    .packaging-actions { align-items: stretch; flex-direction: column; }
+    .packaging-action-group { display: grid; grid-template-columns: 1fr 1fr; }
+    .packaging-label { min-height: 0; }
+    .packaging-label-item { grid-template-columns: minmax(0, 1fr) 9mm; }
+}
+
+@page { size: 102mm 152mm; margin: 0; }
+
+@media print {
+    .packaging-page { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; background: #fff; }
+    .packaging-sheet { display: block; }
+    .packaging-label {
+        width: 102mm;
+        min-height: 152mm;
+        margin: 0 auto;
+        padding: 4mm;
+        border: .35mm solid #111;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        break-after: page;
+        page-break-after: always;
+    }
+    .packaging-label:last-child { break-after: auto; page-break-after: auto; }
+    .packaging-label-topline { min-height: 6mm; font-size: 7pt; }
+    .packaging-label-header { min-height: 12mm; }
+    .packaging-label-reference { padding: 1.5mm 2mm; }
+    .packaging-label-tracking { padding: 1.5mm; }
+    .packaging-label-address { padding: 2mm; }
+    .packaging-label-items>.packaging-label-section-title { padding: 1.5mm 2mm; }
+    .packaging-label-item { min-height: 10mm; }
+    .packaging-label-footer { min-height: 8mm; }
+    .no-print { display: none !important; }
 }

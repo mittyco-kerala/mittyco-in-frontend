@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FiArrowLeft, FiDownload, FiPrinter } from "react-icons/fi";
 import client from "../../../lib/ApiClient";
 import Code128Barcode from "../../../components/Code128Barcode";
+import mittycoLogo from "../../../assets/mittyco/mittyco-logo-transparent-dark.png";
 import "../styles/PackagingSlip.css";
 
 const formatDate = (value) => value
@@ -62,7 +63,6 @@ export default function PackagingSlip() {
 
     const items = slip.items || [];
     const orders = slip.orders || [];
-    const totalQuantity = items.reduce((total, item) => total + Number(item.quantity || 0), 0);
     const downloadSlip = async () => {
         if (!sheetRef.current || downloading) return;
         setDownloading(true);
@@ -71,14 +71,14 @@ export default function PackagingSlip() {
             const { default: html2pdf } = await import("html2pdf.js");
             const slipName = String(slip.slip_number || "orders").replace(/[^a-zA-Z0-9_-]/g, "-");
             await html2pdf().set({
-                margin: [8, 8, 8, 8],
+                margin: 0,
                 filename: `mittyco-packaging-slip-${slipName}.pdf`,
                 image: { type: "png", quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
-                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+                jsPDF: { unit: "mm", format: [102, 152], orientation: "portrait" },
                 pagebreak: {
                     mode: ["css", "legacy"],
-                    avoid: [".packaging-header", ".packaging-meta-grid", ".packaging-order-card", ".packaging-section-heading", ".packaging-items tr", ".packaging-footer"],
+                    avoid: [".packaging-label", ".packaging-label-header", ".packaging-label-address", ".packaging-label-items", ".packaging-label-tracking"],
                 },
             }).from(sheetRef.current).save();
         } catch (downloadFailure) {
@@ -107,92 +107,82 @@ export default function PackagingSlip() {
             {downloadError && <p className="packaging-download-error no-print" role="alert">{downloadError}</p>}
 
             <article className="packaging-sheet" ref={sheetRef}>
-                <header className="packaging-header">
-                    <div>
-                        <p className="packaging-kicker">MITTYCO FULFILMENT</p>
-                        <h1>Packaging Slip</h1>
-                        <p className="packaging-subtitle">Pick, pack, and dispatch every item in this shipment.</p>
-                    </div>
-                    <Code128Barcode value={slip.slip_number} label={slip.slip_number} />
-                </header>
+                {orders.map((order) => {
+                    const orderItems = items.filter((item) => Number(item.order_id) === Number(order.id));
+                    const isIndiaPost = order.fulfillment_provider === "india_post"
+                        || Boolean(order.india_post_booking_status)
+                        || Boolean(order.india_post_barcode);
+                    const address = addressLines(order);
 
-                <div className="packaging-meta-grid">
-                    <div><span>Slip number</span><strong>{slip.slip_number}</strong></div>
-                    <div><span>Generated</span><strong>{formatDate(slip.created_at)}</strong></div>
-                    <div><span>Orders / items</span><strong>{orders.length} / {totalQuantity}</strong></div>
-                </div>
+                    return (
+                        <section className="packaging-label" key={order.id}>
+                            <div className="packaging-label-topline">
+                                <span>{isIndiaPost ? "INDIA POST BUSINESS PARCEL" : "MITTYCO FULFILMENT"}</span>
+                                <strong>{order.payment_status === "Paid" ? "PREPAID" : `PAYMENT ${order.payment_status || "PENDING"}`}</strong>
+                            </div>
 
-                <section className="packaging-orders">
-                    <div className="packaging-section-heading">
-                        <div><p className="packaging-kicker">SHIPMENTS</p><h2>Order destinations</h2></div>
-                        <span>{orders.length} order{orders.length === 1 ? "" : "s"}</span>
-                    </div>
-                    <div className="packaging-order-grid">
-                        {orders.map((order) => (
-                            <section className="packaging-order-card" key={order.id}>
-                                <div className="packaging-order-card-heading"><strong>{order.order_number}</strong><span>{order.customer_name || "Customer"}</span></div>
-                                {order.customer_email && <span>{order.customer_email}</span>}
-                                {order.address_phone && <span>{order.address_phone}</span>}
-                                {addressLines(order).map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}
-                                {(order.fulfillment_provider === "india_post" || order.india_post_booking_status || order.india_post_barcode) && (
-                                    <div className="packaging-dop-shipment">
-                                        <span className="packaging-dop-label">India Post article barcode</span>
-                                        {order.payment_status === "Paid" && order.india_post_barcode ? (
-                                            <>
-                                                <Code128Barcode
-                                                    value={order.india_post_barcode}
-                                                    label={`India Post article ${order.india_post_barcode}`}
-                                                />
-                                                <small>One India Post barcode for this shipment.</small>
-                                                <strong>{order.india_post_booking_status === "Booked"
-                                                    ? "India Post booking confirmed"
-                                                    : `Booking status: ${order.india_post_booking_status || "not confirmed"}`}</strong>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <strong>{order.payment_status !== "Paid"
-                                                    ? `Payment ${order.payment_status || "not confirmed"}`
-                                                    : "India Post barcode not assigned yet"}</strong>
-                                                <small>{order.payment_status !== "Paid"
-                                                    ? "The shipment barcode is shown after payment is confirmed."
-                                                    : "Use Book shipment on this paid order to assign its India Post barcode."}</small>
-                                            </>
-                                        )}
+                            <header className="packaging-label-header">
+                                <img src={mittycoLogo} alt="Mittyco" />
+                                <div className="packaging-label-heading">
+                                    <span>SHIPMENT LABEL</span>
+                                    <strong>{order.order_number}</strong>
+                                </div>
+                            </header>
+
+                            <div className="packaging-label-reference">
+                                <span>PACKING SLIP</span><strong>{slip.slip_number}</strong>
+                                <span>PAYMENT</span><strong>{order.payment_status === "Paid" ? "PREPAID" : order.payment_status || "PENDING"}</strong>
+                            </div>
+
+                            <section className="packaging-label-address">
+                                <div className="packaging-label-section-title">SHIPPING / CUSTOMER ADDRESS</div>
+                                <strong className="packaging-label-customer">{order.address_name || order.customer_name || "Customer"}</strong>
+                                {address.map((line, index) => <span key={`${order.id}-${line}-${index}`}>{line}</span>)}
+                                {order.address_phone && <strong className="packaging-label-phone">MOB: {order.address_phone}</strong>}
+                            </section>
+
+                            <section className="packaging-label-items">
+                                <div className="packaging-label-section-title">ITEMS IN THIS ORDER <span>QTY</span></div>
+                                {orderItems.length ? orderItems.map((item) => (
+                                    <div className="packaging-label-item" key={item.id}>
+                                        <div className="packaging-label-item-name">
+                                            <strong>{item.product_name || "Product"}</strong>
+                                            {item.sku && <span>SKU: {item.sku}</span>}
+                                            <span>{[item.color, item.unit_type && item.size ? `${item.unit_type}: ${item.size}` : item.size].filter(Boolean).join(" · ") || "Standard"}</span>
+                                        </div>
+                                        <strong className="packaging-label-quantity">{item.quantity || 0}</strong>
                                     </div>
+                                )) : <p className="packaging-label-empty">No item lines found for this order.</p>}
+                            </section>
+
+                            <section className="packaging-label-tracking" aria-label="Shipment barcode">
+                                <span>{order.india_post_barcode ? "INDIA POST ARTICLE BARCODE" : isIndiaPost ? "INDIA POST BOOKING BARCODE" : "MITTYCO INTERNAL SLIP BARCODE"}</span>
+                                {order.india_post_barcode ? (
+                                    <>
+                                        <Code128Barcode value={order.india_post_barcode} label={`India Post article ${order.india_post_barcode}`} />
+                                        <strong>{order.india_post_booking_status === "Booked"
+                                            ? "BOOKING CONFIRMED"
+                                            : `BOOKING STATUS: ${order.india_post_booking_status || "NOT CONFIRMED"}`}</strong>
+                                    </>
+                                ) : isIndiaPost ? (
+                                    <div className="packaging-label-unassigned">
+                                        <strong>{order.payment_status === "Paid" ? "BARCODE NOT ASSIGNED" : "PAYMENT NOT CONFIRMED"}</strong>
+                                        <small>{order.payment_status === "Paid"
+                                            ? "Book this shipment from the paid order to receive its India Post barcode."
+                                            : "India Post booking and its barcode are available after payment is confirmed."}</small>
+                                    </div>
+                                ) : (
+                                    <Code128Barcode value={slip.slip_number} label={`Internal packing slip ${slip.slip_number}`} />
                                 )}
                             </section>
-                        ))}
-                    </div>
-                </section>
 
-                <section className="packaging-items">
-                    <div className="packaging-section-heading">
-                        <div><p className="packaging-kicker">PICK LIST</p><h2>Products and individual barcodes</h2></div>
-                        <span>{items.length} product line{items.length === 1 ? "" : "s"}</span>
-                    </div>
-                    {items.length ? (
-                        <table>
-                            <thead><tr><th aria-label="Picked" /><th>Product</th><th>Order</th><th>Variant / unit</th><th>Qty</th><th>Barcode</th></tr></thead>
-                            <tbody>
-                                {items.map((item) => (
-                                    <tr key={item.id}>
-                                        <td><span className="packaging-checkbox" aria-label={`Mark ${item.product_name || "product"} picked`} /></td>
-                                        <td><strong>{item.product_name || "Product"}</strong>{item.sku && <small className="packaging-sku">SKU: {item.sku}</small>}</td>
-                                        <td>{item.order_number}</td>
-                                        <td>{[item.color, item.unit_type && item.size ? `${item.unit_type}: ${item.size}` : item.size].filter(Boolean).join(" · ") || "Standard"}</td>
-                                        <td><strong>{item.quantity || 0}</strong></td>
-                                        <td><Code128Barcode value={item.barcode} label={item.barcode} /></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : <p className="packaging-empty">No item lines found for these orders.</p>}
-                </section>
-
-                <footer className="packaging-footer">
-                    <span>Scan each item barcode and verify the order number before dispatch.</span>
-                    <strong>{slip.slip_number}</strong>
-                </footer>
+                            <footer className="packaging-label-footer">
+                                <span>MITTYCO · HANDLE WITH CARE</span>
+                                <strong>{order.order_number} · {formatDate(slip.created_at)}</strong>
+                            </footer>
+                        </section>
+                    );
+                })}
             </article>
         </section>
     );
