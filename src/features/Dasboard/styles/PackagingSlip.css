@@ -35,13 +35,13 @@
 .packaging-actions button:hover { transform: translateY(-1px); }
 .packaging-download-error { margin: -8px 0 16px; color: #bd3d4d; font-size: 12px; }
 
-.packaging-sheet { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.packaging-sheet { display: flex; flex-direction: column; align-items: center; gap: 0; }
 
 .packaging-label {
     box-sizing: border-box;
     display: flex;
-    width: min(102mm, calc(100vw - 36px));
-    min-height: 152mm;
+    width: min(100mm, calc(100vw - 36px));
+    min-height: 150mm;
     flex-direction: column;
     gap: 0;
     padding: clamp(12px, 2.5vw, 16px);
@@ -50,7 +50,12 @@
     box-shadow: 0 8px 28px rgba(26, 42, 34, .1);
     color: #111;
     font-family: Arial, Helvetica, sans-serif;
+    break-after: page;
+    page-break-after: always;
 }
+
+.packaging-label:last-child { break-after: auto; page-break-after: auto; }
+.packaging-page.pdf-export .packaging-label { width: 100mm; }
 
 .packaging-label-topline {
     display: flex;
@@ -81,7 +86,7 @@
 
 .packaging-label-header img { display: block; width: 27mm; max-width: 48%; max-height: 11mm; object-fit: contain; object-position: left center; }
 .packaging-label-heading { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
-.packaging-label-heading span,.packaging-label-reference span,.packaging-label-section-title,.packaging-label-tracking>span,.packaging-label-footer>div>span { font-size: 8px; font-weight: 700; letter-spacing: .4px; }
+.packaging-label-heading span,.packaging-label-reference span,.packaging-label-section-title,.packaging-label-tracking>span { font-size: 8px; font-weight: 700; letter-spacing: .4px; }
 .packaging-label-heading strong { font-size: 12px; }
 
 .packaging-label-reference {
@@ -118,21 +123,35 @@
 .packaging-label-address>span { font-size: 8px; line-height: 1.25; overflow-wrap: anywhere; }
 .packaging-label-phone { margin-top: 1px; font-size: 8px; }
 
-.packaging-label-items { flex: 1 0 auto; border: 1px solid #202722; border-top: 0; }
-.packaging-label-items>.packaging-label-section-title { padding: 5px 7px; }
-.packaging-label-item { display: grid; grid-template-columns: minmax(0, 1fr) 9mm; align-items: center; gap: 2px 4px; min-height: 10mm; padding: 3px 7px; border-top: 1px solid #9aa19d; }
-.packaging-label-item-name { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.packaging-label-item-name strong { font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; }
-.packaging-label-item-name span { color: #444; font-size: 7px; line-height: 1.2; overflow-wrap: anywhere; }
-.packaging-label-quantity { text-align: center; font-size: 10px; }
-.packaging-label-item-code { display: flex; grid-column: 1 / -1; min-width: 0; align-items: flex-start; flex-direction: column; gap: 1px; }
-.packaging-label-item-code>span { font-size: 6px; font-weight: 700; letter-spacing: .2px; }
-.packaging-label-item-code .code128-barcode { width: min(72mm, 100%); max-width: 100%; height: 8mm; }
-.packaging-label-empty { margin: 0; padding: 7px; color: #444; font-size: 8px; }
-
 .packaging-label-footer { display: flex; min-height: 10mm; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid #202722; border-top: 0; }
-.packaging-label-footer>div { display: flex; flex-direction: column; gap: 4px; }
 .packaging-label-footer>strong { font-size: 7px; text-align: right; }
+
+.packaging-details-sheet { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 12px; }
+.packaging-details-page { box-sizing: border-box; width: min(210mm, calc(100vw - 36px)); min-height: 297mm; padding: 15mm; border: 1px solid #dfe8e3; background: #fff; box-shadow: 0 8px 28px rgba(26, 42, 34, .1); color: #17221d; font-family: Arial, Helvetica, sans-serif; break-after: page; page-break-after: always; }
+.packaging-details-page:last-child { break-after: auto; page-break-after: auto; }
+.packaging-page.pdf-export .packaging-details-sheet { width: 210mm; }
+.packaging-page.pdf-export .packaging-details-page { width: 210mm; }
+.packaging-details-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 8mm; border-bottom: 2px solid #1e5a40; }
+.packaging-details-header p { margin: 0 0 3mm; color: #1e5a40; font-size: 9pt; font-weight: 700; letter-spacing: 1px; }
+.packaging-details-header h1 { margin: 0; font-size: 22pt; }
+.packaging-details-header img { width: 48mm; max-width: 40%; max-height: 20mm; object-fit: contain; }
+.packaging-details-meta { display: flex; justify-content: space-between; gap: 12px; padding: 5mm 0; border-bottom: 1px solid #b7c2bc; font-size: 10pt; }
+.packaging-details-destination { display: flex; flex-direction: column; gap: 2mm; padding: 6mm 0; border-bottom: 1px solid #b7c2bc; font-size: 10pt; }
+.packaging-details-destination h2,.packaging-details-items-title h2 { margin: 0 0 2mm; font-size: 12pt; }
+.packaging-details-items { margin-top: 7mm; border: 1px solid #9aa19d; }
+.packaging-details-items-title { display: flex; justify-content: space-between; gap: 12px; padding: 4mm; border-bottom: 1px solid #9aa19d; background: #f7f9f7; font-size: 9pt; }
+.packaging-details-items-title h2 { margin: 0; }
+.packaging-details-item { display: grid; grid-template-columns: minmax(0, 1fr) 24mm; align-items: start; gap: 3mm; padding: 5mm 4mm; border-bottom: 1px solid #d4dcd7; break-inside: avoid; page-break-inside: avoid; }
+.packaging-details-item:last-child { border-bottom: 0; }
+.packaging-details-item-info { display: flex; flex-direction: column; gap: 2mm; }
+.packaging-details-item-info strong { font-size: 11pt; }
+.packaging-details-item-info span { color: #44534a; font-size: 9pt; }
+.packaging-details-quantity { padding-top: 1mm; text-align: center; font-size: 12pt; }
+.packaging-details-barcode { display: flex; grid-column: 1 / -1; align-items: flex-start; flex-direction: column; gap: 1mm; }
+.packaging-details-barcode>span { font-size: 7pt; font-weight: 700; letter-spacing: .4px; }
+.packaging-details-barcode .code128-barcode { width: min(140mm, 100%); max-width: 100%; height: 18mm; }
+.packaging-details-empty { margin: 0; padding: 5mm; color: #536158; font-size: 10pt; }
+.packaging-details-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 8mm; padding-top: 4mm; border-top: 1px solid #b7c2bc; color: #44534a; font-size: 9pt; }
 
 .packaging-state { display: grid; min-height: 300px; place-items: center; color: #70818a; font-size: 15px; }
 .packaging-error { color: #bd3d4d; }
@@ -144,14 +163,18 @@
     .packaging-label-item { grid-template-columns: minmax(0, 1fr) 9mm; }
 }
 
-@page { size: 102mm 152mm; margin: 0; }
+@page shipping-label { size: 100mm 150mm; margin: 0; }
+@page product-details { size: A4 portrait; margin: 0; }
 
 @media print {
     .packaging-page { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; background: #fff; }
-    .packaging-sheet { display: block; }
+    .packaging-page.print-mode-label .packaging-details-sheet,
+    .packaging-page.print-mode-details .packaging-sheet { display: none !important; }
+    .packaging-sheet,.packaging-details-sheet { display: block; margin: 0; }
     .packaging-label {
-        width: 102mm;
-        min-height: 152mm;
+        page: shipping-label;
+        width: 100mm;
+        min-height: 150mm;
         margin: 0 auto;
         padding: 4mm;
         border: .35mm solid #111;
@@ -162,6 +185,20 @@
         page-break-after: always;
     }
     .packaging-label:last-child { break-after: auto; page-break-after: auto; }
+    .packaging-details-page {
+        page: product-details;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        padding: 15mm;
+        border: 0;
+        box-shadow: none;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        break-after: page;
+        page-break-after: always;
+    }
+    .packaging-details-page:last-child { break-after: auto; page-break-after: auto; }
     .packaging-label-topline { min-height: 6mm; font-size: 7pt; }
     .packaging-label-header { min-height: 12mm; }
     .packaging-label-reference { padding: 1.5mm 2mm; }

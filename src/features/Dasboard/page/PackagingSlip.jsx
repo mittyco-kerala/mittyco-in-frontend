@@ -29,7 +29,9 @@ export default function PackagingSlip() {
     const [error, setError] = useState("");
     const [downloading, setDownloading] = useState(false);
     const [downloadError, setDownloadError] = useState("");
-    const sheetRef = useRef(null);
+    const [printMode, setPrintMode] = useState("");
+    const labelRef = useRef(null);
+    const detailsRef = useRef(null);
 
     const loadSlip = useCallback(async () => {
         if (!orderKey) {
@@ -58,55 +60,93 @@ export default function PackagingSlip() {
         loadSlip();
     }, [loadSlip]);
 
+    useEffect(() => {
+        const resetPrintMode = () => setPrintMode("");
+        window.addEventListener("afterprint", resetPrintMode);
+        return () => window.removeEventListener("afterprint", resetPrintMode);
+    }, []);
+
     if (loading) return <section className="packaging-page"><div className="packaging-state">Generating packaging slip…</div></section>;
     if (error || !slip) return <section className="packaging-page"><div className="packaging-state packaging-error">{error || "Packaging slip not found."}</div></section>;
 
     const items = slip.items || [];
     const orders = slip.orders || [];
     const downloadSlip = async () => {
-        if (!sheetRef.current || downloading) return;
+        if (!labelRef.current || !detailsRef.current || downloading) return;
         setDownloading(true);
         setDownloadError("");
+        const pageRoot = labelRef.current.closest(".packaging-page");
         try {
-            const { default: html2pdf } = await import("html2pdf.js");
+            const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
+                import("jspdf"),
+                import("html2canvas"),
+            ]);
             const slipName = String(slip.slip_number || "orders").replace(/[^a-zA-Z0-9_-]/g, "-");
-            await html2pdf().set({
-                margin: 0,
-                filename: `mittyco-packaging-slip-${slipName}.pdf`,
-                image: { type: "png", quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" },
-                jsPDF: { unit: "mm", format: [102, 152], orientation: "portrait" },
-                pagebreak: {
-                    mode: ["css", "legacy"],
-                    avoid: [".packaging-label", ".packaging-label-header", ".packaging-label-address", ".packaging-label-items", ".packaging-label-tracking"],
-                },
-            }).from(sheetRef.current).save();
+            pageRoot.classList.add("pdf-export");
+            await new Promise((resolve) => window.requestAnimationFrame(resolve));
+
+            const labels = Array.from(labelRef.current.querySelectorAll(".packaging-label"));
+            const detailPages = Array.from(detailsRef.current.querySelectorAll(".packaging-details-page"));
+            if (!labels.length || labels.length !== detailPages.length) {
+                throw new Error("The label and product detail pages are not aligned.");
+            }
+
+            const pdf = new jsPDF({ unit: "mm", format: [100, 150], orientation: "portrait", compress: true });
+            const addPageImage = async (element, width, height, addPage = false) => {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: "#ffffff",
+                    windowWidth: Math.max(element.scrollWidth, element.offsetWidth),
+                });
+                if (addPage) pdf.addPage([width, height], "portrait");
+                pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, width, height, undefined, "FAST");
+                canvas.width = 0;
+                canvas.height = 0;
+            };
+
+            for (let index = 0; index < labels.length; index += 1) {
+                if (index > 0) pdf.addPage([100, 150], "portrait");
+                await addPageImage(labels[index], 100, 150);
+                await addPageImage(detailPages[index], 210, 297, true);
+            }
+            pdf.save(`mittyco-packing-${slipName}.pdf`);
         } catch (downloadFailure) {
             console.error("Unable to download packaging slip PDF", downloadFailure);
-            setDownloadError("Could not create the PDF. Please try again or use Print packaging slip.");
+            setDownloadError("Could not create the combined PDF. Please try again or print the label and product details separately.");
         } finally {
+            pageRoot?.classList.remove("pdf-export");
             setDownloading(false);
         }
     };
 
+    const printSlip = (type) => {
+        setPrintMode(type);
+        window.requestAnimationFrame(() => window.print());
+    };
+
     return (
-        <section className="packaging-page">
+        <section className={`packaging-page${printMode ? ` print-mode-${printMode}` : ""}`}>
             <div className="packaging-actions no-print">
                 <button type="button" className="packaging-back-button" onClick={() => navigate(-1)}>
                     <FiArrowLeft /> Back to orders
                 </button>
                 <div className="packaging-action-group">
-                    <button type="button" className="packaging-print-button" onClick={() => window.print()}>
-                        <FiPrinter /> Print packaging slip
+                    <button type="button" className="packaging-print-button" onClick={() => printSlip("label")}>
+                        <FiPrinter /> Print 100 × 150 mm label
+                    </button>
+                    <button type="button" className="packaging-print-button" onClick={() => printSlip("details")}>
+                        <FiPrinter /> Print product details
                     </button>
                     <button type="button" className="packaging-download-button" onClick={downloadSlip} disabled={downloading}>
-                        <FiDownload /> {downloading ? "Preparing PDF…" : "Download slip PDF"}
+                        <FiDownload /> {downloading ? "Preparing PDF…" : "Download label + product PDF"}
                     </button>
                 </div>
             </div>
             {downloadError && <p className="packaging-download-error no-print" role="alert">{downloadError}</p>}
 
-            <article className="packaging-sheet" ref={sheetRef}>
+            <article className="packaging-sheet" ref={labelRef}>
                 {orders.map((order) => {
                     const orderItems = items.filter((item) => Number(item.order_id) === Number(order.id));
                     const isIndiaPost = order.fulfillment_provider === "india_post"
@@ -141,26 +181,6 @@ export default function PackagingSlip() {
                                 {order.address_phone && <strong className="packaging-label-phone">MOB: {order.address_phone}</strong>}
                             </section>
 
-                            <section className="packaging-label-items">
-                                <div className="packaging-label-section-title">ITEMS IN THIS ORDER <span>QTY</span></div>
-                                {orderItems.length ? orderItems.map((item) => (
-                                    <div className="packaging-label-item" key={item.id}>
-                                        <div className="packaging-label-item-name">
-                                            <strong>{item.product_name || "Product"}</strong>
-                                            {item.sku && <span>SKU: {item.sku}</span>}
-                                            <span>{[item.color, item.unit_type && item.size ? `${item.unit_type}: ${item.size}` : item.size].filter(Boolean).join(" · ") || "Standard"}</span>
-                                        </div>
-                                        <strong className="packaging-label-quantity">{item.quantity || 0}</strong>
-                                        {item.barcode && (
-                                            <div className="packaging-label-item-code">
-                                                <span>MITTYCO ITEM BARCODE</span>
-                                                <Code128Barcode value={item.barcode} label={`Product barcode ${item.barcode}`} />
-                                            </div>
-                                        )}
-                                    </div>
-                                )) : <p className="packaging-label-empty">No item lines found for this order.</p>}
-                            </section>
-
                             <section className="packaging-label-tracking" aria-label="Shipment barcode">
                                 <span>{order.india_post_barcode ? "INDIA POST ARTICLE BARCODE" : isIndiaPost ? "INDIA POST BOOKING BARCODE" : "MITTYCO INTERNAL SLIP BARCODE"}</span>
                                 {order.india_post_barcode ? (
@@ -185,6 +205,56 @@ export default function PackagingSlip() {
                             <footer className="packaging-label-footer">
                                 <span>MITTYCO · HANDLE WITH CARE</span>
                                 <strong>{order.order_number} · {formatDate(slip.created_at)}</strong>
+                            </footer>
+                        </section>
+                    );
+                })}
+            </article>
+
+            <article className="packaging-details-sheet" ref={detailsRef}>
+                {orders.map((order) => {
+                    const orderItems = items.filter((item) => Number(item.order_id) === Number(order.id));
+                    return (
+                        <section className="packaging-details-page" key={order.id}>
+                            <header className="packaging-details-header">
+                                <div>
+                                    <p>MITTYCO · PRODUCT DETAILS</p>
+                                    <h1>{order.order_number}</h1>
+                                </div>
+                                <img src={mittycoLogo} alt="Mittyco" />
+                            </header>
+                            <div className="packaging-details-meta">
+                                <span>Packing slip: <strong>{slip.slip_number}</strong></span>
+                                <span>Payment: <strong>{order.payment_status === "Paid" ? "Prepaid" : order.payment_status || "Pending"}</strong></span>
+                            </div>
+                            <section className="packaging-details-destination">
+                                <h2>Ship to</h2>
+                                <strong>{order.address_name || order.customer_name || "Customer"}</strong>
+                                {addressLines(order).map((line, index) => <span key={`${order.id}-details-${line}-${index}`}>{line}</span>)}
+                                {order.address_phone && <strong>Mobile: {order.address_phone}</strong>}
+                            </section>
+                            <section className="packaging-details-items">
+                                <div className="packaging-details-items-title"><h2>Product details</h2><strong>Quantity</strong></div>
+                                {orderItems.length ? orderItems.map((item) => (
+                                    <div className="packaging-details-item" key={item.id}>
+                                        <div className="packaging-details-item-info">
+                                            <strong>{item.product_name || "Product"}</strong>
+                                            {item.sku && <span>SKU: {item.sku}</span>}
+                                            <span>{[item.color, item.unit_type && item.size ? `${item.unit_type}: ${item.size}` : item.size].filter(Boolean).join(" · ") || "Standard"}</span>
+                                        </div>
+                                        <strong className="packaging-details-quantity">{item.quantity || 0}</strong>
+                                        {item.barcode && (
+                                            <div className="packaging-details-barcode">
+                                                <span>MITTYCO ITEM BARCODE</span>
+                                                <Code128Barcode value={item.barcode} label={`Product barcode ${item.barcode}`} />
+                                            </div>
+                                        )}
+                                    </div>
+                                )) : <p className="packaging-details-empty">No product items found for this order.</p>}
+                            </section>
+                            <footer className="packaging-details-footer">
+                                <span>Product count: <strong>{orderItems.reduce((total, item) => total + Number(item.quantity || 0), 0)}</strong></span>
+                                <span>{formatDate(slip.created_at)}</span>
                             </footer>
                         </section>
                     );
