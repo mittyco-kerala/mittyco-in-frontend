@@ -84,7 +84,7 @@
     border-left: 1px solid #202722;
 }
 
-.packaging-label-header img { display: block; width: 27mm; max-width: 48%; max-height: 11mm; object-fit: contain; object-position: left center; filter: brightness(0); }
+.packaging-label-header img { display: block; width: 27mm; max-width: 48%; max-height: 11mm; object-fit: contain; object-position: left center; }
 .packaging-label-heading { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 .packaging-label-heading span,.packaging-label-reference span,.packaging-label-section-title,.packaging-label-tracking>span { font-size: 8px; font-weight: 700; letter-spacing: .4px; }
 .packaging-label-heading strong { font-size: 12px; }
@@ -134,7 +134,7 @@
 .packaging-details-header { display: flex; align-items: center; justify-content: space-between; gap: 3mm; padding-bottom: 3mm; border-bottom: 1px solid #1e5a40; }
 .packaging-details-header p { margin: 0 0 1mm; color: #1e5a40; font-size: 7pt; font-weight: 700; letter-spacing: .3px; }
 .packaging-details-header h1 { margin: 0; font-size: 12pt; overflow-wrap: anywhere; }
-.packaging-details-header img { width: 25mm; max-width: 35%; max-height: 10mm; object-fit: contain; filter: brightness(0); }
+.packaging-details-header img { width: 25mm; max-width: 35%; max-height: 10mm; object-fit: contain; }
 .packaging-details-meta { display: flex; justify-content: space-between; gap: 3mm; padding: 2mm 0; border-bottom: 1px solid #b7c2bc; font-size: 7pt; }
 .packaging-details-meta strong { overflow-wrap: anywhere; }
 .packaging-details-items-title h2 { font-size: 9pt; }
