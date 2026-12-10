@@ -56,6 +56,7 @@ export default function PackagingSlip() {
     const [printMode, setPrintMode] = useState("");
     const labelRef = useRef(null);
     const detailsRef = useRef(null);
+    const printPageStyleRef = useRef(null);
 
     const loadSlip = useCallback(async () => {
         if (!orderKey) {
@@ -85,9 +86,16 @@ export default function PackagingSlip() {
     }, [loadSlip]);
 
     useEffect(() => {
-        const resetPrintMode = () => setPrintMode("");
+        const resetPrintMode = () => {
+            setPrintMode("");
+            printPageStyleRef.current?.remove();
+            printPageStyleRef.current = null;
+        };
         window.addEventListener("afterprint", resetPrintMode);
-        return () => window.removeEventListener("afterprint", resetPrintMode);
+        return () => {
+            window.removeEventListener("afterprint", resetPrintMode);
+            printPageStyleRef.current?.remove();
+        };
     }, []);
 
     if (loading) return <section className="packaging-page"><div className="packaging-state">Generating packaging slip…</div></section>;
@@ -156,6 +164,14 @@ export default function PackagingSlip() {
     };
 
     const printSlip = (type) => {
+        // This also sets the paper size for browsers that ignore named @page rules.
+        if (!printPageStyleRef.current) {
+            const style = document.createElement("style");
+            style.media = "print";
+            style.textContent = "@page { size: 100mm 150mm; margin: 0; } body { margin: 0; }";
+            document.head.appendChild(style);
+            printPageStyleRef.current = style;
+        }
         setPrintMode(type);
         window.requestAnimationFrame(() => window.print());
     };
@@ -174,7 +190,7 @@ export default function PackagingSlip() {
                         <FiPrinter /> Print 100 × 150 mm product details
                     </button>
                     <button type="button" className="packaging-download-button" onClick={downloadSlip} disabled={downloading}>
-                        <FiDownload /> {downloading ? "Preparing PDF…" : "Download label + product PDF"}
+                        <FiDownload /> {downloading ? "Preparing PDF…" : "Download 100 × 150 mm label + product PDF"}
                     </button>
                 </div>
             </div>
