@@ -18,6 +18,13 @@ const addressLines = (order) => [
     order.country,
 ].filter(Boolean);
 
+const productPages = (items) => {
+    if (!items.length) return [[]];
+    const pages = [];
+    for (let index = 0; index < items.length; index += 2) pages.push(items.slice(index, index + 2));
+    return pages;
+};
+
 export default function PackagingSlip() {
     const { id } = useParams();
     const [searchParams] = useSearchParams();
@@ -87,8 +94,8 @@ export default function PackagingSlip() {
 
             const labels = Array.from(labelRef.current.querySelectorAll(".packaging-label"));
             const detailPages = Array.from(detailsRef.current.querySelectorAll(".packaging-details-page"));
-            if (!labels.length || labels.length !== detailPages.length) {
-                throw new Error("The label and product detail pages are not aligned.");
+            if (!labels.length || !detailPages.length) {
+                throw new Error("The label or product detail pages are missing.");
             }
 
             const pdf = new jsPDF({ unit: "mm", format: [100, 150], orientation: "portrait", compress: true });
@@ -109,7 +116,11 @@ export default function PackagingSlip() {
             for (let index = 0; index < labels.length; index += 1) {
                 if (index > 0) pdf.addPage([100, 150], "portrait");
                 await addPageImage(labels[index], 100, 150);
-                await addPageImage(detailPages[index], 210, 297, true);
+                const orderDetailPages = detailPages.filter((page) => page.dataset.orderId === labels[index].dataset.orderId);
+                if (!orderDetailPages.length) throw new Error("Product details are missing for an order.");
+                for (const page of orderDetailPages) {
+                    await addPageImage(page, 100, 150, true);
+                }
             }
             pdf.save(`mittyco-packing-${slipName}.pdf`);
         } catch (downloadFailure) {
@@ -137,7 +148,7 @@ export default function PackagingSlip() {
                         <FiPrinter /> Print 100 × 150 mm label
                     </button>
                     <button type="button" className="packaging-print-button" onClick={() => printSlip("details")}>
-                        <FiPrinter /> Print product details
+                        <FiPrinter /> Print 100 × 150 mm product details
                     </button>
                     <button type="button" className="packaging-download-button" onClick={downloadSlip} disabled={downloading}>
                         <FiDownload /> {downloading ? "Preparing PDF…" : "Download label + product PDF"}
@@ -148,14 +159,13 @@ export default function PackagingSlip() {
 
             <article className="packaging-sheet" ref={labelRef}>
                 {orders.map((order) => {
-                    const orderItems = items.filter((item) => Number(item.order_id) === Number(order.id));
                     const isIndiaPost = order.fulfillment_provider === "india_post"
                         || Boolean(order.india_post_booking_status)
                         || Boolean(order.india_post_barcode);
                     const address = addressLines(order);
 
                     return (
-                        <section className="packaging-label" key={order.id}>
+                        <section className="packaging-label" key={order.id} data-order-id={order.id}>
                             <div className="packaging-label-topline">
                                 <span>{isIndiaPost ? "INDIA POST BUSINESS PARCEL" : "MITTYCO FULFILMENT"}</span>
                                 <strong>{order.payment_status === "Paid" ? "PREPAID" : `PAYMENT ${order.payment_status || "PENDING"}`}</strong>
@@ -214,8 +224,8 @@ export default function PackagingSlip() {
             <article className="packaging-details-sheet" ref={detailsRef}>
                 {orders.map((order) => {
                     const orderItems = items.filter((item) => Number(item.order_id) === Number(order.id));
-                    return (
-                        <section className="packaging-details-page" key={order.id}>
+                    return productPages(orderItems).map((pageItems, pageIndex, pages) => (
+                        <section className="packaging-details-page" key={`${order.id}-${pageIndex}`} data-order-id={order.id}>
                             <header className="packaging-details-header">
                                 <div>
                                     <p>MITTYCO · PRODUCT DETAILS</p>
@@ -225,17 +235,11 @@ export default function PackagingSlip() {
                             </header>
                             <div className="packaging-details-meta">
                                 <span>Packing slip: <strong>{slip.slip_number}</strong></span>
-                                <span>Payment: <strong>{order.payment_status === "Paid" ? "Prepaid" : order.payment_status || "Pending"}</strong></span>
+                                <span>Page <strong>{pageIndex + 1} / {pages.length}</strong></span>
                             </div>
-                            <section className="packaging-details-destination">
-                                <h2>Ship to</h2>
-                                <strong>{order.address_name || order.customer_name || "Customer"}</strong>
-                                {addressLines(order).map((line, index) => <span key={`${order.id}-details-${line}-${index}`}>{line}</span>)}
-                                {order.address_phone && <strong>Mobile: {order.address_phone}</strong>}
-                            </section>
                             <section className="packaging-details-items">
                                 <div className="packaging-details-items-title"><h2>Product details</h2><strong>Quantity</strong></div>
-                                {orderItems.length ? orderItems.map((item) => (
+                                {pageItems.length ? pageItems.map((item) => (
                                     <div className="packaging-details-item" key={item.id}>
                                         <div className="packaging-details-item-info">
                                             <strong>{item.product_name || "Product"}</strong>
@@ -253,11 +257,11 @@ export default function PackagingSlip() {
                                 )) : <p className="packaging-details-empty">No product items found for this order.</p>}
                             </section>
                             <footer className="packaging-details-footer">
-                                <span>Product count: <strong>{orderItems.reduce((total, item) => total + Number(item.quantity || 0), 0)}</strong></span>
+                                <span>Total items: <strong>{orderItems.reduce((total, item) => total + Number(item.quantity || 0), 0)}</strong></span>
                                 <span>{formatDate(slip.created_at)}</span>
                             </footer>
                         </section>
-                    );
+                    ));
                 })}
             </article>
         </section>
