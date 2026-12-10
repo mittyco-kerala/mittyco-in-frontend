@@ -25,6 +25,23 @@ const productPages = (items) => {
     return pages;
 };
 
+const createBlackLogo = async () => {
+    const image = new Image();
+    image.src = mittycoLogo;
+    await image.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Unable to prepare the packaging logo.");
+    context.drawImage(image, 0, 0);
+    context.globalCompositeOperation = "source-in";
+    context.fillStyle = "#000000";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png");
+};
+
 export default function PackagingSlip() {
     const { id } = useParams();
     const [searchParams] = useSearchParams();
@@ -83,12 +100,17 @@ export default function PackagingSlip() {
         setDownloading(true);
         setDownloadError("");
         const pageRoot = labelRef.current.closest(".packaging-page");
+        const logos = Array.from(pageRoot.querySelectorAll(".packaging-label-header img, .packaging-details-header img"));
+        const originalLogoSources = logos.map((logo) => logo.src);
         try {
             const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
                 import("jspdf"),
                 import("html2canvas"),
             ]);
             const slipName = String(slip.slip_number || "orders").replace(/[^a-zA-Z0-9_-]/g, "-");
+            const blackLogo = await createBlackLogo();
+            logos.forEach((logo) => { logo.src = blackLogo; });
+            await Promise.all(logos.map((logo) => logo.decode()));
             pageRoot.classList.add("pdf-export");
             await new Promise((resolve) => window.requestAnimationFrame(resolve));
 
@@ -127,6 +149,7 @@ export default function PackagingSlip() {
             console.error("Unable to download packaging slip PDF", downloadFailure);
             setDownloadError("Could not create the combined PDF. Please try again or print the label and product details separately.");
         } finally {
+            logos.forEach((logo, index) => { logo.src = originalLogoSources[index]; });
             pageRoot?.classList.remove("pdf-export");
             setDownloading(false);
         }
