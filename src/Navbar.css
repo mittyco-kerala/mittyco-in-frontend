@@ -50,7 +50,12 @@
 
 .nav_toggle {
     display: none;
-    padding-right: 20px;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     cursor: pointer;
     color: #1F5B3E;
     border: 0;
@@ -808,7 +813,7 @@ a {
 /* --- Responsive Layout Configurations --- */
 @media(max-width: 1140px) {
     .nav_toggle {
-        display: block;
+        display: flex;
     }
 
     .navbar.transparent .nav_toggle {
