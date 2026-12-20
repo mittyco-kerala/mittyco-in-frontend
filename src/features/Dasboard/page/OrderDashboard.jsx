@@ -925,6 +925,21 @@ function OrderDetailContent({ order, id, navigate }) {
             toast.success(successMessage);
         } catch (error) {
             const message = getErrorMessage(error, "Could not update the Post Office shipment.");
+            if (name === "book") {
+                try {
+                    const latestOrder = await getOrderDetails(currentOrder.id);
+                    if (latestOrder?.data) setCurrentOrder(latestOrder.data);
+                } catch {
+                    const bookingState = error?.response?.data;
+                    if (bookingState && typeof bookingState === "object") {
+                        setCurrentOrder((current) => ({
+                            ...current,
+                            india_post_booking_status: bookingState.india_post_booking_status ?? current.india_post_booking_status,
+                            india_post_barcode: bookingState.india_post_barcode ?? current.india_post_barcode,
+                        }));
+                    }
+                }
+            }
             setShipmentError(message);
             toast.error(message);
         } finally {
@@ -995,11 +1010,12 @@ function OrderDetailContent({ order, id, navigate }) {
                 {shipmentError && <p className="admin-form-error" role="alert">{shipmentError}</p>}
                 <div className="prodinent-shipment-actions">
                     {canBookIndiaPost && <button type="button" className="admin-button primary" onClick={() => runShipmentAction("book", bookIndiaPostShipment, "India Post shipment booked")} disabled={Boolean(shipmentAction)}><FiTruck /> {shipmentAction === "book" ? "Booking..." : indiaPostStatus === "Rejected" ? "Retry rejected booking" : "Book with India Post"}</button>}
-                    {currentOrder.india_post_barcode && <button type="button" className="admin-button secondary" onClick={() => runShipmentAction("track", refreshIndiaPostTracking, "India Post tracking refreshed")} disabled={Boolean(shipmentAction)}><FiRefreshCw /> {shipmentAction === "track" ? "Refreshing..." : "Refresh tracking"}</button>}
+                    {indiaPostStatus === "Booked" && currentOrder.india_post_barcode && <button type="button" className="admin-button secondary" onClick={() => runShipmentAction("track", refreshIndiaPostTracking, "India Post tracking refreshed")} disabled={Boolean(shipmentAction)}><FiRefreshCw /> {shipmentAction === "track" ? "Refreshing..." : "Refresh tracking"}</button>}
                     {currentOrder.india_post_booking_status === "Booked" && <button type="button" className="admin-button secondary" onClick={downloadLabel} disabled={Boolean(shipmentAction)}><FiDownload /> {shipmentAction === "label" ? "Preparing..." : "Download India Post label"}</button>}
                 </div>
                 {indiaPostEvents.length > 0 && <div className="order-item-list" aria-label="India Post tracking history">{indiaPostEvents.map((event, index) => <div className="order-item" key={`${event.date}-${event.time}-${index}`}><div><strong>{event.event || "Tracking update"}</strong><span>{[event.date, event.time, event.office].filter(Boolean).join(" · ")}</span>{event.remarks && <small>{event.remarks}</small>}</div></div>)}</div>}
                 {indiaPostStatus === "Needs review" && <p className="admin-muted">Booking result is uncertain. Check this barcode with India Post before retrying to avoid a duplicate shipment.</p>}
+                {indiaPostStatus === "Rejected" && currentOrder.india_post_barcode && <p className="admin-muted">This barcode is reserved for this order, but India Post has not confirmed the booking. Check the article and payment status with India Post before retrying.</p>}
             </div>
         </section> : <section className="admin-panel prodinent-shipment-panel" aria-labelledby="prodinent-shipment-heading">
             <div className="admin-panel-heading"><div><h3 id="prodinent-shipment-heading">Historical Prodinent record</h3><p>Existing provider data is retained for reference. Configure new-order routing in India Post Settings.</p></div><FiTruck /></div>
