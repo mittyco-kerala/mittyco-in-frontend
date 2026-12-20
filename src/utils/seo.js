@@ -1,4 +1,4 @@
-export const SITE_URL = "https://mittycofoods.com";
+export const SITE_URL = "https://www.mittycofoods.com";
 
 export const PAGE_SEO = {
     home: {

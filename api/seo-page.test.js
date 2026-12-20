@@ -16,7 +16,7 @@ describe("SEO page responses", () => {
         expect(html).toContain('src="/assets/app.js"');
         expect(html).toContain("Kerala Pickles &lt;script&gt;alert(1)&lt;/script&gt;");
         expect(html).toContain('content="Pickles &amp; spices &quot;from Kerala&quot;"');
-        expect(html).toContain('href="https://mittycofoods.com/shop"');
+        expect(html).toContain('href="https://www.mittycofoods.com/shop"');
         expect(html).not.toContain("Old title");
     });
 
@@ -32,11 +32,11 @@ describe("SEO page responses", () => {
             throw new Error(`Unexpected URL: ${url}`);
         }));
 
-        const response = await handler(new Request("https://mittycofoods.com/api/seo-page?route=product&id=25&variant=10&size=2"));
+        const response = await handler(new Request("https://www.mittycofoods.com/api/seo-page?route=product&id=25&variant=10&size=2"));
         const html = await response.text();
         expect(response.status).toBe(200);
         expect(html).toContain("Turmeric Powder");
-        expect(html).toContain('href="https://mittycofoods.com/single/25/turmeric-powder"');
+        expect(html).toContain('href="https://www.mittycofoods.com/single/25/turmeric-powder"');
         expect(html).toContain('content="product"');
         expect(html).toContain("https://api.13.205.48.46.nip.io/media/turmeric.jpg");
         expect(html).not.toContain("variant=10");
@@ -44,7 +44,7 @@ describe("SEO page responses", () => {
 
     it("marks filtered search pages noindex", async () => {
         vi.stubGlobal("fetch", vi.fn(async () => new Response(indexHtml)));
-        const response = await handler(new Request("https://mittycofoods.com/api/seo-page?route=shop&search=turmeric"));
+        const response = await handler(new Request("https://www.mittycofoods.com/api/seo-page?route=shop&search=turmeric"));
         expect(response.headers.get("X-Robots-Tag")).toBe("noindex, follow");
         expect(await response.text()).toContain('content="noindex, follow"');
     });

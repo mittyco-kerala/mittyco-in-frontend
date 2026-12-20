@@ -48,6 +48,6 @@ Use the product name as the main phrase on each product page. The live product d
 
 - Use one page title, concise description, canonical URL and a visible heading per page.
 - Keep the product name and description truthful to the catalog. Correct spelling in product names through the admin when approved, particularly “Vegitable”.
-- The sitemap reflects live active catalog records. Submit `https://mittycofoods.com/sitemap.xml` in Google Search Console after deployment.
+- The sitemap reflects live active catalog records. Submit `https://www.mittycofoods.com/sitemap.xml` in Google Search Console after deployment.
 - Track search queries and impressions in Search Console to revise terms. No search volume or ranking claim is inferred from this list.
 - Add country pages only when shipping availability, costs and customs handling for each country are confirmed. Do not target “worldwide delivery” or “ship to UAE/UK/US” yet.

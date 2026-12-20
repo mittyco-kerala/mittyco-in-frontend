@@ -67,7 +67,7 @@ export default async function handler(request) {
 
     const url = new URL(request.url);
     const route = url.searchParams.get("route");
-    const host = url.hostname === "mittycofoods.com" || url.hostname.endsWith(".vercel.app") ? url.origin : SITE_URL;
+    const host = url.hostname === "www.mittycofoods.com" || url.hostname.endsWith(".vercel.app") ? url.origin : SITE_URL;
 
     try {
         const indexResponse = await fetch(new URL("/index.html", host), { signal: AbortSignal.timeout(6000) });

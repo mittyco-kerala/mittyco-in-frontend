@@ -1,13 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.mittycofoods.com" }],
-      "destination": "https://mittycofoods.com/:path*",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     {
       "source": "/single/:id",
@@ -40,6 +32,10 @@
     {
       "source": "/backend/media/:path*",
       "destination": "https://api.13.205.48.46.nip.io/media/:path*"
+    },
+    {
+      "source": "/backend/:path*/",
+      "destination": "https://api.13.205.48.46.nip.io/backend/:path*/"
     },
     {
       "source": "/backend/:path*",
