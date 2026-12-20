@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaUserCircle,
   FaMapMarkerAlt,
@@ -13,10 +13,14 @@ import {
 import client, { logoutSession } from "../../../lib/ApiClient";
 import "../styles/user.css";
 import showToast from "../../../utils/toast";
+import { SHIPPING_ADDRESS_STORAGE_KEY } from "../../cart/addressFlow";
 
 const Profile = () => {
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const addressRoute = new URLSearchParams(location.search);
+  const returnToCart = addressRoute.get("returnTo") === "cart";
 
   const [loading, setLoading] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -45,7 +49,7 @@ const Profile = () => {
 
   const [editingId, setEditingId] = useState(null);
 
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(() => addressRoute.get("add-address") === "1");
   const [locationCapturing, setLocationCapturing] = useState(false);
   const [locationCaptureStatus, setLocationCaptureStatus] = useState("");
 
@@ -183,10 +187,17 @@ const Profile = () => {
 
     try {
 
-      await client.post(
+      const response = await client.post(
         "addresses/",
         addressData
       );
+
+      if (returnToCart && response.data?.id) {
+        localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, String(response.data.id));
+        showToast.success("Delivery address saved. Returning to your cart.");
+        navigate("/checkout", { replace: true });
+        return;
+      }
 
       await getAddresses();
 
@@ -347,6 +358,13 @@ const Profile = () => {
     <div className="profile-page">
 
       <div className="profile-wrapper">
+
+        {returnToCart && (
+          <div className="address-return-banner" role="status">
+            <span>Add your delivery address to continue with your cart.</span>
+            <button type="button" onClick={() => navigate("/shop")}>Continue shopping</button>
+          </div>
+        )}
 
         <div className="profile-banner">
 

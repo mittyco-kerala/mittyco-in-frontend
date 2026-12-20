@@ -10,8 +10,7 @@ import { clearCouponApplication, isInactiveCouponError } from "../../coupon/coup
 import DirhamAmount from "../../../components/DirhamAmount";
 import { getProductUrl } from "../../../utils/productUrl";
 import client from "../../../lib/ApiClient";
-
-const SHIPPING_ADDRESS_STORAGE_KEY = "mittyco.shippingAddressId";
+import { NEW_ADDRESS_FOR_CART_URL, SHIPPING_ADDRESS_STORAGE_KEY } from "../addressFlow";
 
 function Cart_page() {
 
@@ -26,6 +25,7 @@ function Cart_page() {
 
     const [cartItems, setCartItems] = useState([]);
     const [addresses, setAddresses] = useState([]);
+    const [addressLookup, setAddressLookup] = useState("loading");
     const [selectedAddress, setSelectedAddress] = useState("");
     const [shippingQuote, setShippingQuote] = useState(null);
     const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false);
@@ -98,16 +98,23 @@ function Cart_page() {
                 : response.data?.results || [];
             if (!active) return;
             setAddresses(rows);
+            setAddressLookup("ready");
             const storedAddressId = localStorage.getItem(SHIPPING_ADDRESS_STORAGE_KEY);
             const preferredAddress = rows.find((address) => String(address.id) === storedAddressId);
             const nextAddressId = preferredAddress?.id ?? rows[0]?.id ?? "";
             setSelectedAddress(String(nextAddressId));
             if (nextAddressId) localStorage.setItem(SHIPPING_ADDRESS_STORAGE_KEY, String(nextAddressId));
         }).catch(() => {
-            if (active) setAddresses([]);
+            if (active) setAddressLookup("error");
         });
         return () => { active = false; };
     }, []);
+
+    useEffect(() => {
+        if (addressLookup === "ready" && addresses.length === 0 && cartItems.length > 0) {
+            navigate(NEW_ADDRESS_FOR_CART_URL, { replace: true });
+        }
+    }, [addressLookup, addresses.length, cartItems.length, navigate]);
 
     const cartQuoteKey = JSON.stringify({
         items: (data?.items || []).map((item) => [
@@ -507,8 +514,10 @@ function Cart_page() {
                                             </option>
                                         ))}
                                     </select>
+                                ) : addressLookup === "error" ? (
+                                    <p role="alert">Could not load your addresses. Refresh the page and try again.</p>
                                 ) : (
-                                    <p>No saved address. <Link to="/profile">Add an address</Link> to calculate shipping.</p>
+                                    <p>No saved address. <Link to={NEW_ADDRESS_FOR_CART_URL}>Add an address</Link> to calculate shipping.</p>
                                 )}
                                 {shippingQuoteError && <p className="cart-shipping-error" role="alert">{shippingQuoteError}</p>}
                             </div>
@@ -582,9 +591,17 @@ function Cart_page() {
                                     cartItems.length === 0
                                 }
 
-                                onClick={() =>
-                                    navigate("/checkoutpage")
-                                }
+                                onClick={() => {
+                                    if (addressLookup === "loading") {
+                                        showToast.info("Checking your delivery addresses...");
+                                        return;
+                                    }
+                                    if (addressLookup === "error") {
+                                        showToast.error("Could not load your addresses. Refresh the page and try again.");
+                                        return;
+                                    }
+                                    navigate(selectedAddress ? "/checkoutpage" : NEW_ADDRESS_FOR_CART_URL);
+                                }}
 
                             >
                                 Proceed to Checkout

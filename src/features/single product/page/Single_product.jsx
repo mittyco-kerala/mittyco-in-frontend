@@ -37,6 +37,8 @@ import {
 import ProductCouponInput from "../../coupon/components/ProductCouponInput";
 import { hasAuthSession } from "../../auth/authUtils";
 import DirhamAmount from "../../../components/DirhamAmount";
+import client from "../../../lib/ApiClient";
+import { NEW_ADDRESS_FOR_CART_URL } from "../../cart/addressFlow";
 import { getProductShareUrl, getProductUrl } from "../../../utils/productUrl";
 import { applySeo, productSeo } from "../../../utils/seo";
 
@@ -614,6 +616,19 @@ function Single_product() {
             setIsAddingToCart(true);
             const response = await addToCart_Post(cartPayload);
             await refetchCart();
+            try {
+                const addressResponse = await client.get("addresses/");
+                const savedAddresses = Array.isArray(addressResponse.data)
+                    ? addressResponse.data
+                    : addressResponse.data?.results || [];
+                if (savedAddresses.length === 0) {
+                    showToast.info("Add a delivery address to continue with your cart.");
+                    navigate(NEW_ADDRESS_FOR_CART_URL);
+                    return;
+                }
+            } catch {
+                // Keep the added item in the cart if addresses cannot be checked now.
+            }
             showToast.success(
                 "Product added to cart"
             );

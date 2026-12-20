@@ -7,8 +7,7 @@ import showToast from "../../../utils/toast";
 import { clearCouponApplication, isInactiveCouponError } from "../../coupon/couponState";
 import DirhamAmount from "../../../components/DirhamAmount";
 import { loadRazorpayCheckout } from "../../../lib/razorpay";
-
-const SHIPPING_ADDRESS_STORAGE_KEY = "mittyco.shippingAddressId";
+import { NEW_ADDRESS_FOR_CART_URL, SHIPPING_ADDRESS_STORAGE_KEY } from "../addressFlow";
 
 const Checkout = () => {
 
@@ -16,6 +15,7 @@ const Checkout = () => {
     const ORDER_REQUEST_TIMEOUT = 35000;
 
     const [addresses, setAddresses] = useState([]);
+    const [addressesLoaded, setAddressesLoaded] = useState(false);
     const [cartItems, setCartItems] = useState([]);
     const [selectedAddress, setSelectedAddress] = useState(null);
 
@@ -61,6 +61,7 @@ const Checkout = () => {
             const response = await client.get("addresses/");
 
             setAddresses(response.data);
+            setAddressesLoaded(true);
 
             const storedAddressId = localStorage.getItem(SHIPPING_ADDRESS_STORAGE_KEY);
             const preferredAddress = response.data.find(
@@ -123,6 +124,12 @@ const Checkout = () => {
 
         loadCheckout();
     }, [fetchAddresses, fetchCart, fetchShippingQuote]);
+
+    useEffect(() => {
+        if (!loading && addressesLoaded && addresses.length === 0 && cartItems.length > 0) {
+            navigate(NEW_ADDRESS_FOR_CART_URL, { replace: true });
+        }
+    }, [loading, addressesLoaded, addresses.length, cartItems.length, navigate]);
 
     const placeOrder = async () => {
 
@@ -306,7 +313,7 @@ const Checkout = () => {
 
                             <button
                                 className="mittyco-add-address-btn"
-                                onClick={() => navigate("/profile")}
+                                onClick={() => navigate(NEW_ADDRESS_FOR_CART_URL)}
                             >
 
                                 + Add Address

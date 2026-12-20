@@ -1829,3 +1829,26 @@ font-size:12px;
 }
 
 }
+.address-return-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #d9e8da;
+    border-radius: 12px;
+    background: #f4faf4;
+    color: #1f5b3e;
+    font-weight: 600;
+}
+
+.address-return-banner button {
+    border: 0;
+    background: transparent;
+    color: #1f5b3e;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}

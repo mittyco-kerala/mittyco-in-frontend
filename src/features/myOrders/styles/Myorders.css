@@ -78,6 +78,23 @@
     font-size:13px;
 }
 
+.orders-refresh{
+    padding:9px 14px;
+    border:1px solid #1F5B3E;
+    border-radius:8px;
+    background:transparent;
+    color:#1F5B3E;
+    font:inherit;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.orders-refresh:disabled{
+    opacity:.6;
+    cursor:wait;
+}
+
 
 /* =========================================
    ORDER LIST
@@ -200,6 +217,81 @@
 .order-status.default{
     color:#1F5B3E;
     background:#f0f0f0;
+}
+
+.order-journey{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin:0;
+    padding:18px 22px 8px;
+    list-style:none;
+}
+
+.order-journey li{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    color:#87928b;
+    font-size:11px;
+    font-weight:600;
+}
+
+.order-journey li.completed{color:#1F5B3E;}
+
+.order-journey-dot{
+    width:10px;
+    height:10px;
+    flex:none;
+    border:2px solid #b8c4bb;
+    border-radius:50%;
+}
+
+.order-journey li.completed .order-journey-dot{
+    border-color:#1F5B3E;
+    background:#1F5B3E;
+}
+
+.order-journey-cancelled{
+    margin:0;
+    padding:16px 22px 4px;
+    color:#a43b3b;
+    font-size:13px;
+}
+
+.order-tracking{
+    margin:10px 22px 6px;
+    padding:14px 16px;
+    border:1px solid #e2ebe1;
+    border-radius:10px;
+    background:#f8fbf7;
+    color:#425b49;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.order-tracking-header{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.order-tracking-header strong{color:#1F5B3E;}
+.order-tracking p{margin:8px 0 0;}
+.order-tracking p span{margin-right:8px;color:#64796a;}
+.order-tracking p strong{overflow-wrap:anywhere;color:#1F5B3E;}
+.order-tracking small{display:block;margin-top:8px;color:#64796a;}
+.order-tracking a{display:inline-block;margin-top:8px;color:#1F5B3E;font-weight:700;}
+
+@media(max-width:520px){
+    .orders-refresh{padding:7px 10px;font-size:11px;}
+    .order-journey{padding:14px 12px 5px;gap:4px;}
+    .order-journey li{display:block;font-size:9px;text-align:center;}
+    .order-journey-dot{display:block;margin:0 auto 5px;}
+    .order-tracking{margin:8px 12px 4px;padding:12px;font-size:12px;}
+    .order-journey-cancelled{padding:12px 12px 4px;}
 }
 /* =========================================
    PRODUCTS

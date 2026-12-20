@@ -4,6 +4,55 @@ import client from "../../../lib/ApiClient";
 import "../styles/Myorders.css";
 import { getImageUrl } from "../../../utils/imageUrl";
 import DirhamAmount from "../../../components/DirhamAmount";
+import showToast from "../../../utils/toast";
+import { ORDER_STEPS, orderStepIndex, trackingSummary } from "../orderTracking";
+
+function OrderJourney({ status }) {
+    if (status === "Cancelled") return <p className="order-journey-cancelled">This order was cancelled.</p>;
+    const activeStep = orderStepIndex(status);
+    return (
+        <ol className="order-journey" aria-label="Order progress">
+            {ORDER_STEPS.map((step, index) => (
+                <li key={step} className={index <= activeStep ? "completed" : ""} aria-current={index === activeStep ? "step" : undefined}>
+                    <span className="order-journey-dot" aria-hidden="true" />
+                    <span>{step}</span>
+                </li>
+            ))}
+        </ol>
+    );
+}
+
+function OrderTracking({ order }) {
+    if (order.status === "Cancelled") return null;
+    const shipment = order.shipment;
+    const event = shipment?.latest_event;
+    const updated = shipment?.tracking_updated_at ? new Date(shipment.tracking_updated_at) : null;
+    return (
+        <section className="order-tracking" aria-label={`Tracking for order ${order.id}`}>
+            <div className="order-tracking-header">
+                <strong>Shipping & tracking</strong>
+                {shipment?.provider && <span>{shipment.provider}</span>}
+            </div>
+            <p className="order-tracking-status" role="status">{trackingSummary(order)}</p>
+            {shipment?.tracking_number && (
+                <p><span>{shipment.provider === "India Post" ? "Article number" : "Tracking number"}</span><strong>{shipment.tracking_number}</strong></p>
+            )}
+            {event?.event && (
+                <p className="order-tracking-event">
+                    Latest update: {event.event}
+                    {event.office ? ` · ${event.office}` : ""}
+                    {event.date ? ` · ${event.date}${event.time ? ` ${event.time}` : ""}` : ""}
+                </p>
+            )}
+            {updated && !Number.isNaN(updated.getTime()) && (
+                <small>Last checked {updated.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
+            )}
+            {shipment?.tracking_url && (
+                <a href={shipment.tracking_url} target="_blank" rel="noopener noreferrer">Open tracking ↗</a>
+            )}
+        </section>
+    );
+}
 
 const MyOrders = () => {
 
@@ -11,22 +60,24 @@ const MyOrders = () => {
 
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
 
-    const fetchOrders = useCallback(async () => {
+    const fetchOrders = useCallback(async (silent = false) => {
 
         try {
 
-            setLoading(true);
-            setError("");
+            if (silent) setRefreshing(true);
+            else {
+                setLoading(true);
+                setError("");
+            }
 
             const response = await client.get(
                 "/my-orders/"
             );
 
-            setOrders(
-                response.data
-            );
+            setOrders(Array.isArray(response.data) ? response.data : []);
 
         } catch (error) {
 
@@ -35,13 +86,13 @@ const MyOrders = () => {
                 error
             );
 
-            setError(
-                "Unable to load your orders."
-            );
+            if (silent) showToast.error("Could not refresh your orders. Please try again.");
+            else setError("Unable to load your orders.");
 
         } finally {
 
-            setLoading(false);
+            if (silent) setRefreshing(false);
+            else setLoading(false);
 
         }
 
@@ -154,7 +205,7 @@ const MyOrders = () => {
 
                     <button
                         type="button"
-                        onClick={fetchOrders}
+                        onClick={() => fetchOrders()}
                     >
                         Try Again
                     </button>
@@ -235,6 +286,10 @@ const MyOrders = () => {
 
                     </div>
 
+                    <button className="orders-refresh" type="button" onClick={() => fetchOrders(true)} disabled={refreshing}>
+                        {refreshing ? "Refreshing..." : "Refresh status"}
+                    </button>
+
                 </header>
 
 
@@ -273,6 +328,9 @@ const MyOrders = () => {
                                 </span>
 
                             </div>
+
+                            <OrderJourney status={order.status} />
+                            <OrderTracking order={order} />
 
 
                             <div className="order-products">
