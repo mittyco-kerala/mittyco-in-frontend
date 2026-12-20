@@ -1265,19 +1265,3 @@
         padding-top: 30px;
     }
 }
-.homepage-seo-intro {
-    padding: 24px 20px;
-    text-align: center;
-    background: #fbfbf6;
-}
-
-.homepage-seo-intro h2 {
-    margin: 0 0 8px;
-    font-size: clamp(1.3rem, 2vw, 2rem);
-}
-
-.homepage-seo-intro p {
-    margin: 0 auto;
-    max-width: 680px;
-    line-height: 1.6;
-}
