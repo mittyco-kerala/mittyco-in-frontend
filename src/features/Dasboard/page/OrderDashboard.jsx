@@ -1001,7 +1001,7 @@ function OrderDetailContent({ order, id, navigate }) {
                     <div><small>Booking status</small><strong>{indiaPostStatus}</strong></div>
                     <div><small>India Post barcode</small><strong>{currentOrder.india_post_barcode || "Not assigned"}</strong></div>
                     <div><small>Booking office</small><strong>{currentOrder.india_post_booking_office_name || "Not selected"}{currentOrder.india_post_dropoff_pincode ? ` · ${currentOrder.india_post_dropoff_pincode}` : ""}</strong></div>
-                    <div><small>Shipping quote</small><strong>{indiaPostQuote.free_delivery ? "Free local delivery (within 5 km)" : `${indiaPostQuote.service || "India Post quote"} · ${money(currentOrder.shipping_charge)}`}</strong></div>
+                    <div><small>Shipping quote</small><strong>{indiaPostQuote.free_delivery ? "Free local delivery (within 5 km)" : <>{indiaPostQuote.service || "India Post quote"} · {money(currentOrder.shipping_charge)}</>}</strong></div>
                     <div><small>Tracking status</small><strong>{currentOrder.india_post_tracking_status || "Not available"}</strong></div>
                     {currentOrder.india_post_booking_reference && <div><small>Booking reference</small><strong>{currentOrder.india_post_booking_reference}</strong></div>}
                 </div>
