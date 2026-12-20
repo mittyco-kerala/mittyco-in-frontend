@@ -213,6 +213,10 @@ function Signup() {
 
                             </div>
                             <small className="password-policy-help">{PASSWORD_POLICY_HELP}</small>
+                            <div className="signup-password-guidance">
+                                <p lang="ml">Gmail അല്ലെങ്കിൽ മറ്റ് ഇമെയിലിന്റെ പാസ്‌വേഡ് ഇവിടെ നൽകരുത്. Mittyco-യ്ക്കായി വേറൊരു ശക്തമായ പാസ്‌വേഡ് സൃഷ്ടിക്കുക.</p>
+                                <p lang="en">Do not reuse your Gmail or email password. Create a separate, strong password for Mittyco.</p>
+                            </div>
                             {passwordError && <small className="password-policy-error" role="alert">{passwordError}</small>}
 
                         </div>

@@ -147,6 +147,11 @@ function Login() {
 
                         <p>Login to your Mittyco account to continue shopping.</p>
 
+                        <div className="login-account-guidance">
+                            <p lang="ml">ഇമെയിലും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യാൻ ആദ്യം Mittyco അക്കൗണ്ട് സൃഷ്ടിക്കണം.</p>
+                            <p lang="en">To sign in with email and password, create a Mittyco account first.</p>
+                        </div>
+
                         {errorMessage && <p className="admin-login-error" role="alert">{errorMessage}</p>}
 
                     </div>
@@ -198,6 +203,11 @@ function Login() {
 
                                 </span>
 
+                            </div>
+
+                            <div className="login-password-guidance">
+                                <p lang="ml">Gmail അല്ലെങ്കിൽ മറ്റ് ഇമെയിലിന്റെ പാസ്‌വേഡ് ഇവിടെ ഉപയോഗിക്കരുത്. Mittyco അക്കൗണ്ടിനായി സൃഷ്ടിച്ച വേറൊരു ശക്തമായ പാസ്‌വേഡ് ഉപയോഗിക്കുക.</p>
+                                <p lang="en">Never use your Gmail or email password here. Use the separate, strong password you created for Mittyco.</p>
                             </div>
 
                         </div>
@@ -255,6 +265,8 @@ function Login() {
                         </div>
 
                         <div className="signup-link">
+
+                            <span className="signup-direction" aria-hidden="true">↓</span>
 
                             <span>Don't have an account? </span>
 
