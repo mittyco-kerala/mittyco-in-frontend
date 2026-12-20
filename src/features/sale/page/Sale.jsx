@@ -5,6 +5,7 @@ import Product_Query from '../queries/Product_Query'
 import { NavLink, useSearchParams, useNavigate } from "react-router-dom"
 import ShopBy_categoryQuery from '../../shop_by_category/queries/ShopBy_categoryQuery'
 import { getImageUrl } from '../../../utils/imageUrl'
+import { applySeo, categorySeo, PAGE_SEO } from '../../../utils/seo'
 
 function Sale() {
 
@@ -62,6 +63,14 @@ function Sale() {
         (subcategory) => String(subcategory.id) === String(subcategoryId)
     )
 
+    const shopSeo = useMemo(
+        () => categoryId && selectedCategory ? categorySeo(selectedCategory) : PAGE_SEO.shop,
+        [categoryId, selectedCategory]
+    )
+    useEffect(() => {
+        applySeo(shopSeo, { noindex: Boolean(searchParams.get('search') || searchParams.get('page') || subcategoryId || isOfferPage) })
+    }, [shopSeo, searchParams, subcategoryId, isOfferPage])
+
     // Mobile resize
     useEffect(() => {
         const handleResize = () => {
@@ -87,15 +96,11 @@ function Sale() {
             <div className="page_header">
                 <div className="page_head">
                     <h1 className="page_title">
-                        {isOfferPage
-                            ? "Special Offers"
-                            : "Shop All Collections"}
+                        {isOfferPage ? "Special Offers" : selectedSubcategory?.name || (categoryId && selectedCategory?.name) || "Kerala Coconut Oil, Pickles & Spices"}
                     </h1>
 
                     <p className="title_description">
-                        {isOfferPage
-                            ? "Explore our exclusive discounted products."
-                            : "Explore our curated collection of premium tech and lifestyle products."}
+                        {isOfferPage ? "Explore current Mittyco offers." : shopSeo.description}
                     </p>
                 </div>
 

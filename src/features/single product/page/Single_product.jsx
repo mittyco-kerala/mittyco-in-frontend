@@ -38,6 +38,7 @@ import ProductCouponInput from "../../coupon/components/ProductCouponInput";
 import { hasAuthSession } from "../../auth/authUtils";
 import DirhamAmount from "../../../components/DirhamAmount";
 import { getProductShareUrl, getProductUrl } from "../../../utils/productUrl";
+import { applySeo, productSeo } from "../../../utils/seo";
 
 function getDescriptionText(value) {
     if (Array.isArray(value)) return value.filter(Boolean).join("\n").trim();
@@ -165,6 +166,13 @@ function Single_product() {
 
     const descriptionText = getDescriptionText(data.description);
     const keyFeatures = getKeyFeatures(data.key_features);
+
+    useEffect(() => {
+        if (data?.id && data?.name) applySeo(productSeo(data), {
+            product: true,
+            image: getImageUrl(relatedProductImage(data)) || "",
+        });
+    }, [data]);
 
     const [selectedColor, setSelectedColor] = useState(null);
     const [selectedVariantId, setSelectedVariantId] = useState(null);
@@ -452,7 +460,7 @@ function Single_product() {
             image?.image || null
         );
 
-        replaceProductUrl(firstVariant, firstSize);
+        // Keep the clean product URL used by the sitemap until a shopper picks an option.
 
     }, [
         data,

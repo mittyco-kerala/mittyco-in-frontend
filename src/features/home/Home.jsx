@@ -79,6 +79,11 @@ function Home() {
         <main className="homepage-discovery">
             <Heropage />
 
+            <section className="homepage-seo-intro">
+                <h2>Kerala coconut oil, pickles and spices</h2>
+                <p>Discover Mittyco cold pressed coconut oil, traditional Kerala pickles and spice powders from Kannur.</p>
+            </section>
+
             <div className="category-section-wrapper" style={{ background: "#fbfbf6", padding: "14px 15px 28px" }}>
                 <Shop_by_category categories={categories.length ? categories : undefined} />
             </div>

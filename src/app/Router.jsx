@@ -1,4 +1,6 @@
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { applySeo, PAGE_SEO } from '../utils/seo'
 import Home from '../features/home/Home'
 import Sale from '../features/sale/page/Sale'
 import Single_product from '../features/single product/page/Single_product'
@@ -36,6 +38,15 @@ function LegacyDashboardPathRedirect() {
 }
 
 function Router() {
+    const location = useLocation();
+    useEffect(() => {
+        const path = location.pathname;
+        if (path === '/') applySeo(PAGE_SEO.home);
+        else if (path === '/shop' || path === '/products') return; // Sale applies its own category metadata.
+        else if (path === '/about') applySeo(PAGE_SEO.about);
+        else if (path === '/contact') applySeo(PAGE_SEO.contact);
+        else if (!path.startsWith('/single/')) applySeo(PAGE_SEO.home, { noindex: true });
+    }, [location.pathname, location.search]);
     return (
         <div>
 

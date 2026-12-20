@@ -1,31 +1,41 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.mittycofoods.com" }],
+      "destination": "https://mittycofoods.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/single/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": {
-            "re": ".*(WhatsApp|whatsapp|FacebookExternalHit|facebookexternalhit|Facebot|facebot|Twitterbot|twitterbot|LinkedInBot|linkedinbot|TelegramBot|telegrambot|Discordbot|discordbot|Slackbot|slackbot).*"
-          }
-        }
-      ],
-      "destination": "/api/product-share?id=:id&slug=product"
+      "destination": "/api/seo-page?route=product&id=:id"
     },
     {
       "source": "/single/:id/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": {
-            "re": ".*(WhatsApp|whatsapp|FacebookExternalHit|facebookexternalhit|Facebot|facebot|Twitterbot|twitterbot|LinkedInBot|linkedinbot|TelegramBot|telegrambot|Discordbot|discordbot|Slackbot|slackbot).*"
-          }
-        }
-      ],
-      "destination": "/api/product-share?id=:id&slug=:slug"
+      "destination": "/api/seo-page?route=product&id=:id"
+    },
+    {
+      "source": "/shop",
+      "destination": "/api/seo-page?route=shop"
+    },
+    {
+      "source": "/products",
+      "destination": "/api/seo-page?route=shop"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/seo-page?route=about"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/seo-page?route=contact"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     },
     {
       "source": "/backend/media/:path*",
