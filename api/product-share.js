@@ -109,7 +109,7 @@ function fallbackCanonicalUrl(requestUrl, origin, id) {
     return new URL(query ? `${path}?${query}` : path, origin).toString();
 }
 
-export default async function handler(request) {
+export async function GET(request) {
     if (request.method !== "GET") {
         return new Response("Method Not Allowed", {
             headers: { Allow: "GET" },

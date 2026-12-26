@@ -62,7 +62,7 @@ function productImage(product, variantId) {
     return String(value).startsWith("/media/") ? new URL(value, API_BASE_URL).toString() : value;
 }
 
-export default async function handler(request) {
+export async function GET(request) {
     if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET" } });
 
     const url = new URL(request.url);
@@ -89,9 +89,14 @@ export default async function handler(request) {
         } else if (route === "shop") {
             const categoryId = url.searchParams.get("category");
             if (categoryId && /^\d+$/.test(categoryId)) {
-                const categories = await apiJson("home/categories/");
-                const category = Array.isArray(categories) ? categories.find((item) => String(item.id) === categoryId) : null;
-                seo = categorySeo(category);
+                try {
+                    const categories = await apiJson("home/categories/");
+                    const category = Array.isArray(categories) ? categories.find((item) => String(item.id) === categoryId) : null;
+                    seo = categorySeo(category);
+                } catch {
+                    // A catalog outage must not prevent the shop app from loading.
+                    seo = PAGE_SEO.shop;
+                }
             } else {
                 seo = PAGE_SEO.shop;
             }

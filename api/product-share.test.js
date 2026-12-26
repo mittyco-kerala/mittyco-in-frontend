@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import handler, { createProductShareHtml } from "./product-share.js";
+import { GET, createProductShareHtml } from "./product-share.js";
 
 describe("product share metadata", () => {
     it("publishes the selected variant image and canonical URL", () => {
@@ -49,7 +49,7 @@ describe("product share metadata", () => {
             ],
         }), { status: 200, headers: { "Content-Type": "application/json" } })));
 
-        const response = await handler(new Request(
+        const response = await GET(new Request(
             "https://mittycofoods.com/api/product-share?id=5&slug=turmeric-powder&variant=12&size=34",
         ));
         const html = await response.text();
