@@ -8,8 +8,8 @@ function escapeXml(value) {
     })[character]);
 }
 
-async function catalog(path) {
-    const response = await fetch(new URL(path, API_BASE_URL), {
+async function catalog(path, apiBaseUrl) {
+    const response = await fetch(new URL(path, apiBaseUrl), {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(8000),
     });
@@ -28,14 +28,14 @@ export function sitemapXml(products, categories) {
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
 }
 
-export async function GET(request) {
+export async function GET(request, { apiBaseUrl = API_BASE_URL } = {}) {
     if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET" } });
     try {
-        const categories = await catalog("home/categories/");
+        const categories = await catalog("home/categories/", apiBaseUrl);
         const products = [];
         let page = 1;
         while (page <= 50) {
-            const payload = await catalog(`products/?page_size=100&page=${page}`);
+            const payload = await catalog(`products/?page_size=100&page=${page}`, apiBaseUrl);
             const items = Array.isArray(payload) ? payload : payload.results;
             if (!Array.isArray(items)) throw new Error("Invalid product catalog");
             products.push(...items);

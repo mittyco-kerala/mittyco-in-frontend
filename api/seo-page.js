@@ -7,12 +7,12 @@ function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ENTITIES[character]);
 }
 
-function pageHtml(indexHtml, seo, { image = "", product = false, noindex = false } = {}) {
+function pageHtml(indexHtml, seo, { image = "", product = false, noindex = false, apiBaseUrl = API_BASE_URL } = {}) {
     const canonical = new URL(seo.path, SITE_URL).toString();
     const title = escapeHtml(seo.title);
     const description = escapeHtml(seo.description);
     const url = escapeHtml(canonical);
-    const imageUrl = image ? escapeHtml(new URL(image, API_BASE_URL).toString()) : "";
+    const imageUrl = image ? escapeHtml(new URL(image, apiBaseUrl).toString()) : "";
     const head = `<!-- SEO_HEAD_START -->
   <title>${title}</title>
   <meta name="description" content="${description}" />
@@ -38,8 +38,8 @@ function pageHtml(indexHtml, seo, { image = "", product = false, noindex = false
     return rendered.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 
-async function apiJson(path) {
-    const response = await fetch(new URL(path, API_BASE_URL), {
+async function apiJson(path, apiBaseUrl) {
+    const response = await fetch(new URL(path, apiBaseUrl), {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(6000),
     });
@@ -51,7 +51,7 @@ async function apiJson(path) {
     return response.json();
 }
 
-function productImage(product, variantId) {
+function productImage(product, variantId, apiBaseUrl) {
     const variants = Array.isArray(product?.variants) ? product.variants : [];
     const variant = variants.find((item) => String(item.id) === String(variantId)) || variants[0];
     const images = Array.isArray(variant?.images) ? variant.images : [];
@@ -59,10 +59,10 @@ function productImage(product, variantId) {
     const value = image?.image || image?.url || product?.product_image || product?.image || "";
     if (!value) return "";
     if (/^https?:\/\//i.test(value)) return value;
-    return String(value).startsWith("/media/") ? new URL(value, API_BASE_URL).toString() : value;
+    return String(value).startsWith("/media/") ? new URL(value, apiBaseUrl).toString() : value;
 }
 
-export async function GET(request) {
+export async function GET(request, { indexHtml: suppliedIndexHtml, apiBaseUrl = API_BASE_URL } = {}) {
     if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET" } });
 
     const url = new URL(request.url);
@@ -70,9 +70,12 @@ export async function GET(request) {
     const host = url.hostname === "www.mittycofoods.com" || url.hostname.endsWith(".vercel.app") ? url.origin : SITE_URL;
 
     try {
-        const indexResponse = await fetch(new URL("/index.html", host), { signal: AbortSignal.timeout(6000) });
-        if (!indexResponse.ok) throw new Error(`HTML request failed with ${indexResponse.status}`);
-        const indexHtml = await indexResponse.text();
+        let indexHtml = suppliedIndexHtml;
+        if (indexHtml === undefined) {
+            const indexResponse = await fetch(new URL("/index.html", host), { signal: AbortSignal.timeout(6000) });
+            if (!indexResponse.ok) throw new Error(`HTML request failed with ${indexResponse.status}`);
+            indexHtml = await indexResponse.text();
+        }
         let seo;
         let image = "";
         let product = false;
@@ -81,16 +84,16 @@ export async function GET(request) {
         if (route === "product") {
             const id = url.searchParams.get("id") || "";
             if (!/^\d+$/.test(id)) return new Response("Not Found", { status: 404 });
-            const item = await apiJson(`product/${encodeURIComponent(id)}/`);
+            const item = await apiJson(`product/${encodeURIComponent(id)}/`, apiBaseUrl);
             seo = productSeo(item);
             if (!seo) return new Response("Not Found", { status: 404 });
-            image = productImage(item, url.searchParams.get("variant"));
+            image = productImage(item, url.searchParams.get("variant"), apiBaseUrl);
             product = true;
         } else if (route === "shop") {
             const categoryId = url.searchParams.get("category");
             if (categoryId && /^\d+$/.test(categoryId)) {
                 try {
-                    const categories = await apiJson("home/categories/");
+                    const categories = await apiJson("home/categories/", apiBaseUrl);
                     const category = Array.isArray(categories) ? categories.find((item) => String(item.id) === categoryId) : null;
                     seo = categorySeo(category);
                 } catch {
@@ -107,7 +110,7 @@ export async function GET(request) {
             return new Response("Not Found", { status: 404 });
         }
 
-        return new Response(pageHtml(indexHtml, seo, { image, product, noindex }), {
+        return new Response(pageHtml(indexHtml, seo, { image, product, noindex, apiBaseUrl }), {
             status: 200,
             headers: {
                 "Content-Type": "text/html; charset=utf-8",

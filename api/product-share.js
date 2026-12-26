@@ -109,7 +109,7 @@ function fallbackCanonicalUrl(requestUrl, origin, id) {
     return new URL(query ? `${path}?${query}` : path, origin).toString();
 }
 
-export async function GET(request) {
+export async function GET(request, { backendOrigin } = {}) {
     if (request.method !== "GET") {
         return new Response("Method Not Allowed", {
             headers: { Allow: "GET" },
@@ -126,7 +126,7 @@ export async function GET(request) {
     }
 
     try {
-        const response = await fetch(new URL(`/backend/product/${encodeURIComponent(id)}/`, origin), {
+        const response = await fetch(new URL(`/backend/product/${encodeURIComponent(id)}/`, backendOrigin || origin), {
             headers: { Accept: "application/json" },
         });
         if (!response.ok) throw new Error(`Product request failed with ${response.status}`);
