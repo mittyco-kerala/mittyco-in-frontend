@@ -6,7 +6,7 @@ import { ConfirmDialog, DataTable, DebouncedSearch, EmptyState, ErrorState, Filt
 import useAdminResource from "../hooks/useAdminResource";
 import OverviewGraphs from "../components/OverviewGraphs";
 import useFormErrors from "../hooks/useFormErrors";
-import { bookIndiaPostShipment, createResource, deleteResource, downloadIndiaPostLabel, duplicateResource, getErrorMessage, getFieldSchema, getOrderDetails, getResource, listResource, refreshIndiaPostTracking, unwrapList, updateOrderDetails, updateResource } from "../services/adminApi";
+import { bookDelhiveryShipment, bookIndiaPostShipment, createResource, deleteResource, downloadIndiaPostLabel, duplicateResource, getDelhiveryLabel, getErrorMessage, getFieldSchema, getOrderDetails, getResource, listResource, refreshDelhiveryTracking, refreshIndiaPostTracking, unwrapList, updateOrderDetails, updateResource } from "../services/adminApi";
 import ProductView from "./ProductView";
 import ProductEditor from "./ProductEditor";
 import HeroBannerEditor from "./HeroBannerEditor";
@@ -913,6 +913,7 @@ function OrderDetailContent({ order, id, navigate }) {
     const [currentOrder, setCurrentOrder] = useState(order);
     const [shipmentAction, setShipmentAction] = useState("");
     const [shipmentError, setShipmentError] = useState("");
+    const [delhiveryLabelUrl, setDelhiveryLabelUrl] = useState("");
     const items = order.items || order.order_items || [];
     const shippingLines = [currentOrder.address_name, currentOrder.address_line, currentOrder.city, currentOrder.postcode, currentOrder.country].filter(Boolean);
     const lineTotal = (item) => item.total_price ?? Number(item.price || 0) * Number(item.quantity || 0);
@@ -924,7 +925,7 @@ function OrderDetailContent({ order, id, navigate }) {
             if (response?.data) setCurrentOrder((current) => ({ ...current, ...response.data }));
             toast.success(successMessage);
         } catch (error) {
-            const message = getErrorMessage(error, "Could not update the Post Office shipment.");
+            const message = getErrorMessage(error, "Could not update the shipment.");
             if (name === "book") {
                 try {
                     const latestOrder = await getOrderDetails(currentOrder.id);
@@ -971,7 +972,25 @@ function OrderDetailContent({ order, id, navigate }) {
             setShipmentAction("");
         }
     };
+    const openDelhiveryLabel = async () => {
+        setShipmentAction("label");
+        setShipmentError("");
+        try {
+            const response = await getDelhiveryLabel(currentOrder.id);
+            const url = response.data?.url;
+            if (!url || !url.startsWith("https://")) throw new Error("Delhivery label is not available yet.");
+            setDelhiveryLabelUrl(url);
+            toast.success("Delhivery label is ready to open");
+        } catch (error) {
+            const message = getErrorMessage(error, "Delhivery label is not available yet.");
+            setShipmentError(message);
+            toast.error(message);
+        } finally {
+            setShipmentAction("");
+        }
+    };
     const providerStatus = currentOrder.prodinent_status || "Not synced";
+    const isDelhivery = currentOrder.fulfillment_provider === "delhivery";
     const isIndiaPost = currentOrder.fulfillment_provider === "india_post";
     const indiaPostStatus = currentOrder.india_post_booking_status || "Not booked";
     const indiaPostQuote = currentOrder.shipping_quote && typeof currentOrder.shipping_quote === "object"
@@ -993,7 +1012,27 @@ function OrderDetailContent({ order, id, navigate }) {
             <DetailCard title="Shipping address" icon={<FiTruck />}>{shippingLines.length ? shippingLines.map((line, index) => <span key={`${line}-${index}`}>{line}</span>) : <span>No shipping address provided</span>}</DetailCard>
             <DetailCard title="Status & payment" icon={<FiCreditCard />}><span>Order <StatusPill value={currentOrder.status} /></span><span>Payment <StatusPill value={currentOrder.payment_status} /></span><span>Method <strong>{currentOrder.payment_method || "Not recorded"}</strong></span></DetailCard>
         </div>
-        {isIndiaPost ? <section className="admin-panel prodinent-shipment-panel" aria-labelledby="india-post-shipment-heading">
+        {isDelhivery ? <section className="admin-panel prodinent-shipment-panel" aria-labelledby="delhivery-shipment-heading">
+            <div className="admin-panel-heading"><div><h3 id="delhivery-shipment-heading">Delhivery shipment</h3><p>AWB, booking, and tracking for this paid order.</p></div><FiTruck /></div>
+            <div className="prodinent-shipment-body">
+                <div className="prodinent-shipment-grid">
+                    <div><small>Booking status</small><strong>{currentOrder.delhivery_booking_status || "Not booked"}</strong></div>
+                    <div><small>AWB</small><strong>{currentOrder.delhivery_waybill || "Not assigned"}</strong></div>
+                    <div><small>Tracking status</small><strong>{currentOrder.delhivery_tracking_status || "Not available"}</strong></div>
+                    <div><small>Shipping charge</small><strong>{money(currentOrder.shipping_charge)}</strong></div>
+                </div>
+                {currentOrder.delhivery_last_error && <p className="admin-form-error" role="alert">{currentOrder.delhivery_last_error}</p>}
+                {shipmentError && <p className="admin-form-error" role="alert">{shipmentError}</p>}
+                {["Booking", "Needs review"].includes(currentOrder.delhivery_booking_status) && <p className="admin-muted">Check this order in Delhivery One before retrying. The booking may already exist.</p>}
+                <div className="prodinent-shipment-actions">
+                    {currentOrder.payment_status === "Paid" && !currentOrder.delhivery_waybill && !["Booking", "Needs review"].includes(currentOrder.delhivery_booking_status) && <button type="button" className="admin-button primary" onClick={() => runShipmentAction("book", bookDelhiveryShipment, "Delhivery shipment booked")} disabled={Boolean(shipmentAction)}><FiTruck /> {shipmentAction === "book" ? "Booking..." : "Book with Delhivery"}</button>}
+                    {currentOrder.delhivery_waybill && <button type="button" className="admin-button secondary" onClick={() => runShipmentAction("track", refreshDelhiveryTracking, "Delhivery tracking refreshed")} disabled={Boolean(shipmentAction)}><FiRefreshCw /> {shipmentAction === "track" ? "Refreshing..." : "Refresh tracking"}</button>}
+                    {currentOrder.delhivery_waybill && <button type="button" className="admin-button secondary" onClick={openDelhiveryLabel} disabled={Boolean(shipmentAction)}><FiDownload /> {shipmentAction === "label" ? "Preparing..." : "Open Delhivery label"}</button>}
+                    {delhiveryLabelUrl && <a className="admin-button secondary" href={delhiveryLabelUrl} target="_blank" rel="noopener noreferrer">View label PDF</a>}
+                </div>
+                {Array.isArray(currentOrder.delhivery_tracking_events) && currentOrder.delhivery_tracking_events.length > 0 && <div className="order-item-list" aria-label="Delhivery tracking history">{currentOrder.delhivery_tracking_events.map((event, index) => <div className="order-item" key={`${event.date}-${index}`}><div><strong>{event.event || "Tracking update"}</strong><span>{[event.date, event.office].filter(Boolean).join(" · ")}</span></div></div>)}</div>}
+            </div>
+        </section> : isIndiaPost ? <section className="admin-panel prodinent-shipment-panel" aria-labelledby="india-post-shipment-heading">
             <div className="admin-panel-heading"><div><h3 id="india-post-shipment-heading">India Post Business Parcel</h3><p>Checkout quote, DOP booking, barcode, label, and tracking.</p></div><FiTruck /></div>
             <div className="prodinent-shipment-body">
                 <div className="prodinent-shipment-grid">

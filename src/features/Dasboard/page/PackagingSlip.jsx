@@ -179,6 +179,7 @@ export default function PackagingSlip() {
 
             <article className="packaging-sheet" ref={labelRef}>
                 {orders.map((order) => {
+                    const isDelhivery = order.fulfillment_provider === "delhivery";
                     const isIndiaPost = order.fulfillment_provider === "india_post"
                         || Boolean(order.india_post_booking_status)
                         || Boolean(order.india_post_barcode);
@@ -187,7 +188,7 @@ export default function PackagingSlip() {
                     return (
                         <section className="packaging-label" key={order.id} data-order-id={order.id}>
                             <div className="packaging-label-topline">
-                                <span>{isIndiaPost ? "INDIA POST BUSINESS PARCEL" : "MITTYCO FULFILMENT"}</span>
+                                <span>{isDelhivery ? "MITTYCO PACKING SLIP · DELHIVERY" : isIndiaPost ? "INDIA POST BUSINESS PARCEL" : "MITTYCO FULFILMENT"}</span>
                                 <strong>{order.payment_status === "Paid" ? "PREPAID" : `PAYMENT ${order.payment_status || "PENDING"}`}</strong>
                             </div>
 
@@ -212,8 +213,13 @@ export default function PackagingSlip() {
                             </section>
 
                             <section className="packaging-label-tracking" aria-label="Shipment barcode">
-                                <span>{order.india_post_barcode ? "INDIA POST ARTICLE BARCODE" : isIndiaPost ? "INDIA POST BOOKING BARCODE" : "MITTYCO INTERNAL SLIP BARCODE"}</span>
-                                {order.india_post_barcode ? (
+                                <span>{isDelhivery ? "DELHIVERY SHIPPING LABEL" : order.india_post_barcode ? "INDIA POST ARTICLE BARCODE" : isIndiaPost ? "INDIA POST BOOKING BARCODE" : "MITTYCO INTERNAL SLIP BARCODE"}</span>
+                                {isDelhivery ? (
+                                    <div className="packaging-label-unassigned">
+                                        <strong>{order.delhivery_waybill ? `AWB ${order.delhivery_waybill}` : "AWB NOT ASSIGNED"}</strong>
+                                        <small>Print the official Delhivery label from the order page before handover.</small>
+                                    </div>
+                                ) : order.india_post_barcode ? (
                                     <>
                                         <Code128Barcode value={order.india_post_barcode} label={`India Post article ${order.india_post_barcode}`} />
                                         <strong>{order.india_post_booking_status === "Booked"

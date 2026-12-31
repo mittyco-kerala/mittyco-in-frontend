@@ -31,6 +31,17 @@ const Checkout = () => {
     const [processing, setProcessing] = useState(false);
     const [checkoutError, setCheckoutError] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("RAZORPAY");
+    const [partnerNotice, setPartnerNotice] = useState("");
+    const delhiveryAvailable = shippingQuote?.fulfillment_provider === "delhivery";
+
+    useEffect(() => {
+        if (!partnerNotice) return undefined;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") setPartnerNotice("");
+        };
+        window.addEventListener("keydown", closeOnEscape);
+        return () => window.removeEventListener("keydown", closeOnEscape);
+    }, [partnerNotice]);
 
     const fetchShippingQuote = useCallback(async (addressId) => {
         if (!addressId) return null;
@@ -49,7 +60,7 @@ const Checkout = () => {
             return quote;
         } catch (error) {
             setShippingQuote(null);
-            setCheckoutError(error.response?.data?.message || "Could not calculate India Post delivery charge.");
+            setCheckoutError(error.response?.data?.message || "Could not calculate the delivery charge.");
             return null;
         }
     }, []);
@@ -409,6 +420,43 @@ const Checkout = () => {
 
                     </div>
 
+                    <div className="mittyco-checkout-card mittyco-delivery-partners">
+                        <h2>Delivery partner</h2>
+                        <p className="mittyco-delivery-partners-intro">
+                            {delhiveryAvailable
+                                ? "Delhivery is selected for this order."
+                                : "Your order currently uses the store's available delivery service. More choices are on the way."}
+                        </p>
+                        <div className="mittyco-delivery-partner-list">
+                            <button
+                                type="button"
+                                className={`mittyco-delivery-partner-option ${delhiveryAvailable ? "active" : ""}`}
+                                onClick={() => {
+                                    if (!delhiveryAvailable) setPartnerNotice("Delhivery is being set up. For now, your order will use the store's current delivery service.");
+                                }}
+                            >
+                                <span className="mittyco-delivery-partner-icon" aria-hidden="true">D</span>
+                                <span className="mittyco-delivery-partner-copy">
+                                    <strong>Delhivery</strong>
+                                    <small>{delhiveryAvailable ? "Selected for this order" : "Planned default when available"}</small>
+                                </span>
+                                <span className="mittyco-delivery-partner-badge">{delhiveryAvailable ? "Selected" : "Coming soon"}</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="mittyco-delivery-partner-option"
+                                onClick={() => setPartnerNotice("India Post selection is coming soon. For now, your order will use the store's current delivery service.")}
+                            >
+                                <span className="mittyco-delivery-partner-icon" aria-hidden="true">IP</span>
+                                <span className="mittyco-delivery-partner-copy">
+                                    <strong>India Post</strong>
+                                    <small>Customer selection is coming soon</small>
+                                </span>
+                                <span className="mittyco-delivery-partner-badge">Coming soon</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <div className="mittyco-checkout-card">
 
                         <h2>
@@ -601,7 +649,7 @@ const Checkout = () => {
                                     <small className="mittyco-shipping-note">
                                         {shippingQuote.free_delivery
                                             ? `Local delivery · within ${shippingQuote.free_delivery_radius_km || 5} km`
-                                            : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
+                                            : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : shippingQuote.tariff_source === "delhivery_api" ? "Delhivery quote" : "Estimated delivery charge"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
                                     </small>
                                 ) : null}
                                 {shippingQuote && shippingQuote.distance_km == null && (
@@ -685,6 +733,23 @@ const Checkout = () => {
                 </div>
 
             </div>
+
+            {partnerNotice && (
+                <div className="mittyco-partner-dialog-backdrop" onClick={() => setPartnerNotice("")}>
+                    <div
+                        className="mittyco-partner-dialog"
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="mittyco-partner-dialog-title"
+                        aria-describedby="mittyco-partner-dialog-description"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <h2 id="mittyco-partner-dialog-title">Delivery option coming soon</h2>
+                        <p id="mittyco-partner-dialog-description">{partnerNotice}</p>
+                        <button type="button" autoFocus onClick={() => setPartnerNotice("")}>Continue checkout</button>
+                    </div>
+                </div>
+            )}
 
         </div>
 

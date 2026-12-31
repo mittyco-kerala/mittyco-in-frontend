@@ -556,7 +556,7 @@ function Cart_page() {
                                 <div className="cart-shipping-detail">
                                     {shippingQuote.free_delivery
                                         ? `Local delivery · ${shippingQuote.distance_km ?? "within 5"} km`
-                                        : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : "India Post estimate"} · PIN ${shippingQuote.destination_pincode || "—"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
+                                        : `${shippingQuote.tariff_source === "india_post_api" ? "Live India Post quote" : shippingQuote.tariff_source === "delhivery_api" ? "Delhivery quote" : "Estimated delivery charge"} · PIN ${shippingQuote.destination_pincode || "—"} · Parcel ${shippingQuote.weight_grams} g${shippingQuote.chargeable_weight_grams ? ` · Chargeable ${shippingQuote.chargeable_weight_grams} g` : ""}`}
                                 </div>
                             )}
                             {shippingQuote && shippingQuote.distance_km == null && (

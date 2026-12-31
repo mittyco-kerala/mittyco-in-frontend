@@ -219,6 +219,122 @@
     line-height:1.5;
 }
 
+.mittyco-delivery-partners-intro{
+    margin:8px 0 16px;
+    color:#64716a;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.mittyco-delivery-partner-list{
+    display:grid;
+    gap:12px;
+}
+
+.mittyco-delivery-partner-option{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border:1px solid #e3e8e3;
+    border-radius:12px;
+    background:#fff;
+    color:#1F5B3E;
+    text-align:left;
+    cursor:pointer;
+}
+
+.mittyco-delivery-partner-option:hover,
+.mittyco-delivery-partner-option:focus-visible,
+.mittyco-delivery-partner-option.active{
+    border-color:#F4C430;
+    background:#FFF9EB;
+}
+
+.mittyco-delivery-partner-icon{
+    flex:0 0 42px;
+    display:grid;
+    place-items:center;
+    height:42px;
+    border-radius:10px;
+    background:#eaf3ee;
+    font-size:14px;
+    font-weight:700;
+}
+
+.mittyco-delivery-partner-copy{
+    display:grid;
+    min-width:0;
+    gap:3px;
+}
+
+.mittyco-delivery-partner-copy strong{
+    font-size:15px;
+}
+
+.mittyco-delivery-partner-copy small{
+    color:#66756c;
+    font-size:12px;
+    line-height:1.4;
+}
+
+.mittyco-delivery-partner-badge{
+    margin-left:auto;
+    padding:5px 8px;
+    border-radius:999px;
+    background:#fff3d9;
+    color:#765313;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.mittyco-partner-dialog-backdrop{
+    position:fixed;
+    z-index:1000;
+    inset:0;
+    display:grid;
+    place-items:center;
+    padding:20px;
+    background:rgba(13,34,24,.55);
+}
+
+.mittyco-partner-dialog{
+    width:min(100%,420px);
+    padding:24px;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 20px 60px rgba(10,30,18,.2);
+}
+
+.mittyco-partner-dialog h2{
+    margin:0 0 10px;
+    color:#1F5B3E;
+    font-size:20px;
+}
+
+.mittyco-partner-dialog p{
+    margin:0 0 20px;
+    color:#405349;
+    line-height:1.5;
+}
+
+.mittyco-partner-dialog button{
+    padding:11px 16px;
+    border:0;
+    border-radius:8px;
+    background:#1F5B3E;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+}
+
+@media (max-width:576px){
+    .mittyco-delivery-partner-option{flex-wrap:wrap;}
+    .mittyco-delivery-partner-badge{margin-left:54px;}
+}
+
 .mittyco-empty-box{
     padding:45px 20px;
     border:1px dashed #d7d7d7;

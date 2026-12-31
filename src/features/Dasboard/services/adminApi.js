@@ -94,6 +94,15 @@ export const refreshIndiaPostTracking = (id) =>
 export const downloadIndiaPostLabel = (id) =>
     client.get(`${resourceUrl("orders", id)}india-post-label/`, { responseType: "blob" });
 
+export const bookDelhiveryShipment = (id) =>
+    client.post(`${resourceUrl("orders", id)}delhivery-book/`);
+
+export const refreshDelhiveryTracking = (id) =>
+    client.post(`${resourceUrl("orders", id)}delhivery-track/`);
+
+export const getDelhiveryLabel = (id) =>
+    client.get(`${resourceUrl("orders", id)}delhivery-label/`);
+
 export const unwrapList = (payload) => {
     if (Array.isArray(payload)) return { rows: payload, count: payload.length };
     const rows = payload?.results || [];
