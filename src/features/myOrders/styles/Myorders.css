@@ -285,6 +285,29 @@
 .order-tracking small{display:block;margin-top:8px;color:#64796a;}
 .order-tracking a{display:inline-block;margin-top:8px;color:#1F5B3E;font-weight:700;}
 
+.order-tracking-events{
+    display:grid;
+    gap:10px;
+    margin:14px 0 0;
+    padding:0 0 0 20px;
+}
+.order-tracking-events li strong,
+.order-tracking-events li span{display:block;}
+.order-tracking-events li span{color:#64796a;}
+.order-tracking-refresh{
+    display:inline-block;
+    margin-top:12px;
+    padding:8px 12px;
+    border:1px solid #1F5B3E;
+    border-radius:8px;
+    background:transparent;
+    color:#1F5B3E;
+    font:inherit;
+    font-weight:600;
+    cursor:pointer;
+}
+.order-tracking-refresh:disabled{opacity:.6;cursor:wait;}
+
 @media(max-width:520px){
     .orders-refresh{padding:7px 10px;font-size:11px;}
     .order-journey{padding:14px 12px 5px;gap:4px;}

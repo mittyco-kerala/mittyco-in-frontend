@@ -22,7 +22,7 @@ function OrderJourney({ status }) {
     );
 }
 
-function OrderTracking({ order }) {
+function OrderTracking({ order, onRefreshTracking, refreshingTracking }) {
     if (order.status === "Cancelled") return null;
     const shipment = order.shipment;
     const event = shipment?.latest_event;
@@ -35,9 +35,21 @@ function OrderTracking({ order }) {
             </div>
             <p className="order-tracking-status" role="status">{trackingSummary(order)}</p>
             {shipment?.tracking_number && (
-                <p><span>{shipment.provider === "India Post" ? "Article number" : "Tracking number"}</span><strong>{shipment.tracking_number}</strong></p>
+                <p><span>{shipment.provider === "India Post" ? "Article number" : shipment.provider === "Delhivery" ? "AWB" : "Tracking number"}</span><strong>{shipment.tracking_number}</strong></p>
             )}
-            {event?.event && (
+            {shipment?.provider === "Delhivery" && shipment.shipping_charge != null && (
+                <p><span>Shipping fee</span><strong><DirhamAmount value={shipment.shipping_charge} /></strong></p>
+            )}
+            {shipment?.provider === "Delhivery" && Array.isArray(shipment.tracking_events) && shipment.tracking_events.length > 0 ? (
+                <ol className="order-tracking-events" aria-label="Delhivery tracking updates">
+                    {shipment.tracking_events.map((update, index) => (
+                        <li key={`${update.date}-${index}`}>
+                            <strong>{update.event || "Tracking update"}</strong>
+                            <span>{[update.office, update.date].filter(Boolean).join(" · ")}</span>
+                        </li>
+                    ))}
+                </ol>
+            ) : event?.event && (
                 <p className="order-tracking-event">
                     Latest update: {event.event}
                     {event.office ? ` · ${event.office}` : ""}
@@ -50,6 +62,11 @@ function OrderTracking({ order }) {
             {shipment?.tracking_url && (
                 <a href={shipment.tracking_url} target="_blank" rel="noopener noreferrer">Open tracking ↗</a>
             )}
+            {shipment?.provider === "Delhivery" && shipment.booking_confirmed && (
+                <button className="order-tracking-refresh" type="button" onClick={() => onRefreshTracking(order.id)} disabled={refreshingTracking}>
+                    {refreshingTracking ? "Checking tracking..." : "Check latest tracking"}
+                </button>
+            )}
         </section>
     );
 }
@@ -61,6 +78,7 @@ const MyOrders = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [trackingOrderId, setTrackingOrderId] = useState(null);
     const [error, setError] = useState("");
 
     const fetchOrders = useCallback(async (silent = false) => {
@@ -97,6 +115,20 @@ const MyOrders = () => {
         }
 
     }, []);
+
+    const refreshTracking = async (orderId) => {
+        setTrackingOrderId(orderId);
+        try {
+            const response = await client.post(`/my-orders/${orderId}/refresh-tracking/`);
+            if (response.data?.id === orderId) {
+                setOrders((current) => current.map((order) => order.id === orderId ? response.data : order));
+            }
+        } catch (requestError) {
+            showToast.error(requestError.response?.data?.message || "Could not check tracking. Please try again later.");
+        } finally {
+            setTrackingOrderId(null);
+        }
+    };
 
     useEffect(() => {
 
@@ -287,7 +319,7 @@ const MyOrders = () => {
                     </div>
 
                     <button className="orders-refresh" type="button" onClick={() => fetchOrders(true)} disabled={refreshing}>
-                        {refreshing ? "Refreshing..." : "Refresh status"}
+                        {refreshing ? "Refreshing..." : "Refresh orders"}
                     </button>
 
                 </header>
@@ -330,7 +362,7 @@ const MyOrders = () => {
                             </div>
 
                             <OrderJourney status={order.status} />
-                            <OrderTracking order={order} />
+                            <OrderTracking order={order} onRefreshTracking={refreshTracking} refreshingTracking={trackingOrderId === order.id} />
 
 
                             <div className="order-products">

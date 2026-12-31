@@ -424,17 +424,19 @@ const Checkout = () => {
                         <h2>Delivery partner</h2>
                         <p className="mittyco-delivery-partners-intro">
                             {delhiveryAvailable
-                                ? "Delhivery is selected for this order."
+                                ? "Delhivery is the default delivery partner for this order."
                                 : "Your order currently uses the store's available delivery service. More choices are on the way."}
                         </p>
                         <div className="mittyco-delivery-partner-list">
                             <button
                                 type="button"
                                 className={`mittyco-delivery-partner-option ${delhiveryAvailable ? "active" : ""}`}
+                                aria-pressed={delhiveryAvailable}
                                 onClick={() => {
                                     if (!delhiveryAvailable) setPartnerNotice("Delhivery is being set up. For now, your order will use the store's current delivery service.");
                                 }}
                             >
+                                <span className="mittyco-delivery-partner-radio" aria-hidden="true" />
                                 <span className="mittyco-delivery-partner-icon" aria-hidden="true">D</span>
                                 <span className="mittyco-delivery-partner-copy">
                                     <strong>Delhivery</strong>
@@ -445,8 +447,12 @@ const Checkout = () => {
                             <button
                                 type="button"
                                 className="mittyco-delivery-partner-option"
-                                onClick={() => setPartnerNotice("India Post selection is coming soon. For now, your order will use the store's current delivery service.")}
+                                aria-pressed={false}
+                                onClick={() => setPartnerNotice(delhiveryAvailable
+                                    ? "India Post delivery is currently unavailable. Your order will stay with Delhivery. Please continue checkout with Delhivery."
+                                    : "India Post delivery is currently unavailable. Please continue checkout with the available delivery service.")}
                             >
+                                <span className="mittyco-delivery-partner-radio" aria-hidden="true" />
                                 <span className="mittyco-delivery-partner-icon" aria-hidden="true">IP</span>
                                 <span className="mittyco-delivery-partner-copy">
                                     <strong>India Post</strong>
@@ -744,9 +750,9 @@ const Checkout = () => {
                         aria-describedby="mittyco-partner-dialog-description"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <h2 id="mittyco-partner-dialog-title">Delivery option coming soon</h2>
+                        <h2 id="mittyco-partner-dialog-title">{delhiveryAvailable ? "India Post is currently unavailable" : "Delivery option is currently unavailable"}</h2>
                         <p id="mittyco-partner-dialog-description">{partnerNotice}</p>
-                        <button type="button" autoFocus onClick={() => setPartnerNotice("")}>Continue checkout</button>
+                        <button type="button" autoFocus onClick={() => setPartnerNotice("")}>{delhiveryAvailable ? "Continue with Delhivery" : "Continue checkout"}</button>
                     </div>
                 </div>
             )}
